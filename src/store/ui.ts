@@ -12,7 +12,8 @@ export type ModalState =
 
 interface UiState {
   theme: "light" | "dark";
-  sidebarCollapsed: boolean;
+  /** Menu lateral fixo aberto. false = flutuante: só ícones, abre ao passar o mouse. */
+  sidebarPinned: boolean;
   mobileNavOpen: boolean;
   modal: ModalState;
   toast: string | null;
@@ -31,12 +32,12 @@ export const useUi = create<UiState>()(
     (set) => ({
       // Sem preferência salva, segue o tema do sistema.
       theme: typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light",
-      sidebarCollapsed: false,
+      sidebarPinned: false,
       mobileNavOpen: false,
       modal: null,
       toast: null,
       toggleTheme: () => set((s) => ({ theme: s.theme === "light" ? "dark" : "light" })),
-      toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+      toggleSidebar: () => set((s) => ({ sidebarPinned: !s.sidebarPinned })),
       setMobileNav: (open) => set({ mobileNavOpen: open }),
       openModal: (modal) => set({ modal }),
       closeModal: () => set({ modal: null }),
@@ -46,6 +47,6 @@ export const useUi = create<UiState>()(
         toastTimer = setTimeout(() => set({ toast: null }), 2800);
       },
     }),
-    { name: "escritorio-digital-ui", partialize: (s) => ({ theme: s.theme, sidebarCollapsed: s.sidebarCollapsed }) },
+    { name: "escritorio-digital-ui", partialize: (s) => ({ theme: s.theme, sidebarPinned: s.sidebarPinned }) },
   ),
 );

@@ -1,6 +1,7 @@
 import {
-  BarChart3, Bot, Megaphone, MessageCircle, Briefcase, Calendar, CheckSquare, FileSignature, Handshake, Home, LifeBuoy, PanelLeftClose, PanelLeftOpen, Scale, Settings, Users, Wallet, Bell, X,
+  BarChart3, Bot, Megaphone, MessageCircle, Briefcase, Calendar, CheckSquare, FileSignature, Handshake, Home, LifeBuoy, PanelLeftClose, Pin, Scale, Settings, Users, Wallet, Bell, X,
 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { usePermissions } from "../../lib/permissions";
 import { NavLink } from "react-router-dom";
 import { BrandLogo } from "../ui/Brand";
@@ -60,20 +61,50 @@ function Nav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () =>
   );
 }
 
+const NARROW = 72;
+const WIDE = 210;
+/** Telas sem mouse (toque): não existe "passar o mouse", então o menu fica fixo aberto. */
+const canHover = () => typeof window === "undefined" || window.matchMedia?.("(hover: hover) and (pointer: fine)").matches !== false;
+
 export function Sidebar() {
-  const { sidebarCollapsed: collapsed, toggleSidebar, mobileNavOpen, setMobileNav } = useUi();
+  const { sidebarPinned, toggleSidebar, mobileNavOpen, setMobileNav } = useUi();
+  const pinned = sidebarPinned || !canHover();
+  const [hover, setHover] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const asideRef = useRef<HTMLElement>(null);
+  // Pequeno atraso: não abre ao só cruzar o menu com o mouse e não pisca ao sair e voltar.
+  const later = (open: boolean, ms: number) => { clearTimeout(timer.current); timer.current = setTimeout(() => setHover(open), ms); };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const expanded = pinned || hover;
+  const collapsed = !expanded;
+
   return (
     <>
-      <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-white transition-[width] dark:border-white/10 dark:bg-[#12151B] lg:flex ${collapsed ? "w-[72px]" : "w-[210px]"}`}>
+      {/* Espaço reservado na página: estreito no modo flutuante (o menu abre por cima do conteúdo). */}
+      <div aria-hidden className="hidden shrink-0 transition-[width] duration-200 lg:block" style={{ width: pinned ? WIDE : NARROW }} />
+      <aside
+        ref={asideRef}
+        onMouseEnter={() => !pinned && later(true, 80)}
+        onMouseLeave={() => !pinned && later(false, 250)}
+        onFocus={() => !pinned && later(true, 0)}
+        onBlur={(e) => { if (!pinned && !asideRef.current?.contains(e.relatedTarget as Node)) later(false, 0); }}
+        onKeyDown={(e) => { if (e.key === "Escape" && !pinned) { setHover(false); (document.activeElement as HTMLElement)?.blur(); } }}
+        style={{ width: expanded ? WIDE : NARROW }}
+        className={`fixed left-0 top-0 z-40 hidden h-screen flex-col overflow-hidden border-r border-line bg-white transition-[width,box-shadow] duration-200 ease-out dark:border-white/10 dark:bg-[#12151B] lg:flex ${hover && !pinned ? "shadow-2xl" : ""}`}
+      >
         <div className={`flex shrink-0 items-center gap-1 ${collapsed ? "flex-col justify-center px-2 pt-3" : "justify-between py-3 pl-3 pr-2"}`}>
           <NavLink to="/home" aria-label="Ir para Meu Painel" className="min-w-0 flex-1"><Logo collapsed={collapsed} /></NavLink>
-          <button className="btn-icon h-8 w-8" onClick={toggleSidebar} aria-label={collapsed ? "Expandir menu" : "Recolher menu"} aria-expanded={!collapsed}>
-            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-          </button>
+          {expanded && canHover() && (
+            <button className="btn-icon h-8 w-8 shrink-0" onClick={toggleSidebar} aria-pressed={sidebarPinned}
+              aria-label={sidebarPinned ? "Soltar o menu (abre ao passar o mouse)" : "Fixar o menu aberto"}
+              title={sidebarPinned ? "Soltar o menu: só ícones, abre ao passar o mouse" : "Fixar o menu aberto"}>
+              {sidebarPinned ? <PanelLeftClose size={18} /> : <Pin size={16} />}
+            </button>
+          )}
         </div>
         {/* min-h-0: deixa a lista encolher e rolar quando a tela é baixa ou o zoom é grande */}
         <div className={`flex min-h-0 flex-1 flex-col ${collapsed ? "pt-4" : "pt-1"}`}>
-          <Nav collapsed={collapsed} />
+          <Nav collapsed={collapsed} onNavigate={() => !pinned && later(false, 0)} />
         </div>
       </aside>
 

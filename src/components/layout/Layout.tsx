@@ -19,7 +19,7 @@ function Toast() {
 }
 
 export function Layout() {
-  const { theme, sidebarCollapsed } = useUi();
+  const { theme } = useUi();
   const location = useLocation();
   const log = useStore((s) => s.log);
 
@@ -32,7 +32,7 @@ export function Layout() {
   }, [location.pathname, log]);
 
   return (
-    <div className="flex min-h-full" style={{ ["--sidebar-w" as string]: sidebarCollapsed ? "72px" : "210px" }}>
+    <div className="flex min-h-full">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70] focus:rounded focus:bg-white focus:px-3 focus:py-2">Pular para o conteúdo</a>
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
