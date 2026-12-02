@@ -1,4 +1,5 @@
 import type { Session } from "@supabase/supabase-js";
+import { DATA_DELETION_URL, PRIVACY_URL } from "../../lib/legal";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { siteUrl, supabase } from "../../lib/supabase";
@@ -34,6 +35,9 @@ function Shell({ children }: { children: ReactNode }) {
           <span className="muted text-xs font-medium uppercase tracking-[0.2em]">Escritório Digital</span>
         </div>
         <div className="surface space-y-5 p-6 shadow-sm">{children}</div>
+        <p className="muted text-center text-xs">
+          <a className="link" href={PRIVACY_URL}>Política de Privacidade</a> · <a className="link" href={DATA_DELETION_URL}>Exclusão de dados</a>
+        </p>
       </div>
     </main>
   );

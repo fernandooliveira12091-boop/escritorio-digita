@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada | Fernando Oliveira Advocacia</title>
+<meta name="robots" content="noindex">
+<script>
+  // GitHub Pages mostra este arquivo para endereços que não existem.
+  // Variações do endereço da política (…/privacidade.html, /politica-de-privacidade, /Privacidade, /privacy…)
+  // vão para a página certa; o resto volta para o sistema.
+  (function () {
+    var base = location.hostname.endsWith("github.io") ? "/" + location.pathname.split("/")[1] + "/" : "/";
+    var p = decodeURIComponent(location.pathname + location.hash).toLowerCase();
+    var alvo = /exclus|excluir|deletion/.test(p) ? "exclusao-de-dados/"
+      : /privac|politica|política|termos|privacy/.test(p) ? "privacidade/"
+      : "";
+    location.replace(base + alvo);
+  })();
+</script>
+<style>
+  :root{--ink:#1F2937;--muted:#6B7280;--bg:#FFFFFF;--accent:#B8892F}
+  @media (prefers-color-scheme:dark){:root{--ink:#E5E7EB;--muted:#9CA3AF;--bg:#0F1115}}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:560px;margin:0 auto;padding:64px 16px;text-align:center} a{color:var(--accent)}
+</style>
+</head>
+<body><main>
+<h1>Página não encontrada</h1>
+<p>Você será levado ao lugar certo em instantes. Se não acontecer:</p>
+<p><a href="/">Abrir o sistema</a> · <a href="/privacidade/">Política de Privacidade</a> · <a href="/exclusao-de-dados/">Exclusão de dados</a></p>
+</main></body>
+</html>

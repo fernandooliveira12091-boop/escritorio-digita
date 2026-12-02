@@ -1,4 +1,5 @@
 import { Copy, LifeBuoy, Mail, MessageCircle } from "lucide-react";
+import { DATA_DELETION_URL, PRIVACY_URL } from "../lib/legal";
 import { useState } from "react";
 import { Avatar, Field, PageHeader } from "../components/ui/basics";
 import { cloudMode } from "../lib/supabase";
@@ -42,6 +43,9 @@ export function Suporte() {
           </div>
         </div>
       </div>
+      <p className="muted max-w-3xl text-sm">
+        Privacidade: <a className="link" href={PRIVACY_URL} target="_blank" rel="noreferrer">Política de Privacidade</a> · <a className="link" href={DATA_DELETION_URL} target="_blank" rel="noreferrer">Exclusão de dados</a>
+      </p>
     </>
   );
 }
