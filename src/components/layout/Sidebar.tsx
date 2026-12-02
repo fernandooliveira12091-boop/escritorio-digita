@@ -52,7 +52,7 @@ function Nav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () =>
   );
   const { canFinance } = usePermissions();
   return (
-    <nav aria-label="Navegação principal" className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-4">
+    <nav aria-label="Navegação principal" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-3 pb-4">
       {MAIN.filter((it) => canFinance || it.to !== "/financeiro").map(item)}
       <hr className="my-3 border-line dark:border-white/10" />
       {SECONDARY.map(item)}
@@ -65,13 +65,14 @@ export function Sidebar() {
   return (
     <>
       <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-white transition-[width] dark:border-white/10 dark:bg-[#12151B] lg:flex ${collapsed ? "w-[72px]" : "w-[210px]"}`}>
-        <div className={`flex items-center gap-1 ${collapsed ? "flex-col justify-center px-2 pt-3" : "justify-between py-3 pl-3 pr-2"}`}>
+        <div className={`flex shrink-0 items-center gap-1 ${collapsed ? "flex-col justify-center px-2 pt-3" : "justify-between py-3 pl-3 pr-2"}`}>
           <NavLink to="/home" aria-label="Ir para Meu Painel" className="min-w-0 flex-1"><Logo collapsed={collapsed} /></NavLink>
           <button className="btn-icon h-8 w-8" onClick={toggleSidebar} aria-label={collapsed ? "Expandir menu" : "Recolher menu"} aria-expanded={!collapsed}>
             {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
           </button>
         </div>
-        <div className={collapsed ? "pt-4" : "pt-1"}>
+        {/* min-h-0: deixa a lista encolher e rolar quando a tela é baixa ou o zoom é grande */}
+        <div className={`flex min-h-0 flex-1 flex-col ${collapsed ? "pt-4" : "pt-1"}`}>
           <Nav collapsed={collapsed} />
         </div>
       </aside>
@@ -79,7 +80,7 @@ export function Sidebar() {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 lg:hidden" onMouseDown={(e) => e.target === e.currentTarget && setMobileNav(false)}>
           <aside role="dialog" aria-modal="true" aria-label="Menu" className="flex h-full w-[260px] flex-col bg-white shadow-xl dark:bg-[#12151B]">
-            <div className="flex items-center justify-between gap-2 py-3 pl-3 pr-2">
+            <div className="flex shrink-0 items-center justify-between gap-2 py-3 pl-3 pr-2">
               <Logo collapsed={false} />
               <button className="btn-icon" onClick={() => setMobileNav(false)} aria-label="Fechar menu"><X size={18} /></button>
             </div>
