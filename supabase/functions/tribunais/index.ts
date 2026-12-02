@@ -354,6 +354,45 @@ async function isMember(userId: string, ws: string) {
   return !!data;
 }
 
+// ---------- busca automática ao entrar no sistema ----------
+const AUTO_MIN_INTERVAL_MIN = 15; // não repete se alguém buscou há pouco (colega que acabou de entrar)
+const AUTO_LOCK_MIN = 3; // duas pessoas entrando juntas: só uma busca roda
+
+/** Chamada por quem acabou de entrar. Busca no DJEN só o que é novo desde a última busca. */
+async function autoDjen(ws: string): Promise<{ skipped?: string; lastSyncAt?: string; djen?: Awaited<ReturnType<typeof syncDjen>> }> {
+  const terms = (await getCollection(ws, "monitoredTerms")).filter((t) => t.kind === "OAB" && t.oabNumber && t.oabUf);
+  if (!terms.length) return { skipped: "sem-oab" };
+  const last = terms.map((t) => t.lastSyncAt).filter(Boolean).sort().at(-1) as string | undefined;
+  if (last && Date.now() - new Date(last).getTime() < AUTO_MIN_INTERVAL_MIN * 60e3) return { skipped: "recente", lastSyncAt: last };
+
+  if (!(await acquireLock(ws, "djen"))) return { skipped: "em-andamento", lastSyncAt: last };
+  try {
+    return { djen: await syncDjen(ws, 30) };
+  } finally {
+    await releaseLock(ws, "djen");
+  }
+}
+
+/** Trava atômica: só uma busca por vez. O banco só insere se a linha não existir (ON CONFLICT DO NOTHING). */
+async function acquireLock(ws: string, name: string, retry = true): Promise<boolean> {
+  const row = { workspace_id: ws, collection: "_locks", id: name, data: { id: name, at: nowIso() }, client_id: "servidor-tribunais", updated_at: nowIso() };
+  const { data, error } = await admin.from("records").upsert(row, { onConflict: "workspace_id,collection,id", ignoreDuplicates: true }).select("id");
+  if (error) throw error;
+  if (data?.length) return true;
+  // Trava de uma busca que foi interrompida no meio: expira depois de alguns minutos.
+  const { data: cur } = await admin.from("records").select("data").eq("workspace_id", ws).eq("collection", "_locks").eq("id", name).maybeSingle();
+  const at = (cur?.data as Doc | undefined)?.at as string | undefined;
+  if (retry && (!at || Date.now() - new Date(at).getTime() > AUTO_LOCK_MIN * 60e3)) {
+    await releaseLock(ws, name);
+    return acquireLock(ws, name, false);
+  }
+  return false;
+}
+
+async function releaseLock(ws: string, name: string) {
+  await admin.from("records").delete().eq("workspace_id", ws).eq("collection", "_locks").eq("id", name);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -364,7 +403,11 @@ Deno.serve(async (req) => {
       const { data: wss } = await admin.from("workspaces").select("id");
       const out: Record<string, unknown> = {};
       for (const w of wss ?? []) {
-        const djen = await syncDjen(w.id, 7);
+        // Mesma trava da busca ao entrar: se alguém estiver buscando agora, não repete.
+        let djen: unknown = { skipped: "em-andamento" };
+        if (await acquireLock(w.id, "djen")) {
+          try { djen = await syncDjen(w.id, 7); } finally { await releaseLock(w.id, "djen"); }
+        }
         const datajud = await syncDatajud(w.id, { limit: 60 });
         out[w.id] = { djen, datajud };
       }
@@ -379,6 +422,7 @@ Deno.serve(async (req) => {
 
     const days = Math.min(365, Math.max(1, Number(body.days) || 30));
     const full = body.full === true;
+    if (body.action === "auto") return json(await autoDjen(ws));
     if (body.action === "djen") return json({ djen: await syncDjen(ws, days, full) });
     if (body.action === "datajud") return json({ datajud: await syncDatajud(ws, { processIds: body.processIds, limit: body.processIds?.length ? 20 : 40 }) });
     if (body.action === "sync") {

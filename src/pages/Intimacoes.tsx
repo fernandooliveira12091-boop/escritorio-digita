@@ -7,7 +7,7 @@ import { DataTable, DataTableToolbar, type Column } from "../components/ui/DataT
 import { UserChipSelect } from "../components/ui/UserChipSelect";
 import { fmtDate, fmtDateTime, normalize, relDateTime } from "../lib/format";
 import { cloudMode } from "../lib/supabase";
-import { buscarIntimacoes } from "../lib/tribunais";
+import { buscarIntimacoes, useAutoDjen } from "../lib/tribunais";
 import { useUi } from "../store/ui";
 import { useStore } from "../store/useStore";
 import type { Intimation, MonitoredTerm } from "../types";
@@ -140,7 +140,8 @@ export default function Intimacoes() {
               </span>
             ))}
           </div>
-          <span className="muted">{lastSync ? `Última busca: ${relDateTime(lastSync)}` : cloudMode ? "Ainda não buscado. A busca automática roda às 7h e às 16h." : "Modo demonstração"}</span>
+          <span className="muted">{lastSync ? `Última busca: ${relDateTime(lastSync)}` : cloudMode ? "Ainda não buscado." : "Modo demonstração"}</span>
+          {cloudMode && <AutoStatus />}
           {lastError && <span className="text-red-600 dark:text-red-400">Erro na última busca: {lastError}</span>}
         </div>
       )}
@@ -202,6 +203,23 @@ export default function Intimacoes() {
           {reading.link && <a className="link mt-3 inline-flex items-center gap-1 text-sm" href={reading.link} target="_blank" rel="noreferrer">Ver documento no tribunal <ExternalLink size={14} /></a>}
         </Modal>
       )}
+    </>
+  );
+}
+
+/** Situação da busca automática feita ao entrar no sistema. */
+function AutoStatus() {
+  const a = useAutoDjen();
+  const text =
+    a.status === "running" ? "Buscando novidades no DJEN (automático ao entrar)…"
+    : a.status === "done" ? `Busca ao entrar: ${a.result?.intimacoes ? `${a.result.intimacoes} nova(s)` : "nenhuma publicação nova"}`
+    : a.status === "skipped" ? (a.skipped === "recente" ? "Busca ao entrar: pulada, alguém buscou há menos de 15 min" : a.skipped === "em-andamento" ? "Busca ao entrar: um colega já está buscando" : "")
+    : a.status === "error" ? `Busca ao entrar não concluída: ${a.error}`
+    : "";
+  return (
+    <>
+      {text && <span className={`flex items-center gap-1.5 ${a.status === "error" ? "text-red-600 dark:text-red-400" : "muted"}`}>{a.status === "running" && <Loader2 size={14} className="animate-spin" />}{text}</span>}
+      <span className="muted">Também automática às 7h e às 16h.</span>
     </>
   );
 }

@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { siteUrl, supabase } from "../../lib/supabase";
 import { initialData, startSync } from "../../store/sync";
+import { autoBuscarDjen } from "../../lib/tribunais";
 import { BrandLogo } from "../ui/Brand";
 import { useUi } from "../../store/ui";
 
@@ -172,6 +173,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
       const auth = { id: s.user.id, email: s.user.email ?? "", name: authName(s) };
       await startSync(wsId, auth, created ? initialData(created.withExamples, { ...auth, authId: s.user.id }) : undefined);
       setPhase("ready");
+      // Ao entrar, busca publicações novas no DJEN em segundo plano.
+      void autoBuscarDjen((r) => useUi.getState().showToast(
+        `DJEN: ${r.intimacoes} nova(s) intimação(ões)${r.processosNovos ? `, ${r.processosNovos} processo(s) novo(s) para revisar` : ""}. Veja em Intimações.`,
+      ));
     } catch (e) {
       const m = (e as Error).message ?? "";
       setError(m.includes("does not exist") || m.includes("schema cache")
