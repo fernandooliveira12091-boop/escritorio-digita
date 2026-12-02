@@ -47,7 +47,7 @@ jobs:
           if [ "$status" != "200" ]; then echo "::error::O Supabase recusou o SUPABASE_ACCESS_TOKEN (HTTP $status): token apagado, expirado ou de outra conta. Gere outro e atualize o segredo."; exit 1; fi
           echo "SUPABASE_ACCESS_TOKEN aceito pelo Supabase."
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 2.122.1
 
