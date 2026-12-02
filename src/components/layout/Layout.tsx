@@ -1,9 +1,11 @@
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
+import { Loader2 } from "lucide-react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useUi } from "../../store/ui";
 import { useStore } from "../../store/useStore";
 import { ModalHost } from "../modals/ModalHost";
 import { Header } from "./Header";
+import { PageErrorBoundary } from "./PageErrorBoundary";
 import { Sidebar } from "./Sidebar";
 
 function Toast() {
@@ -36,7 +38,12 @@ export function Layout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
         <main id="conteudo" className="mx-auto w-full max-w-[1400px] flex-1 space-y-6 px-4 pb-12 pt-6 sm:px-6">
-          <Outlet />
+          {/* key: ao trocar de tela, um erro anterior não fica preso na tela nova */}
+          <PageErrorBoundary key={location.pathname}>
+            <Suspense fallback={<p className="muted flex items-center gap-2 py-10 text-sm" role="status"><Loader2 size={16} className="animate-spin" /> Carregando…</p>}>
+              <Outlet />
+            </Suspense>
+          </PageErrorBoundary>
         </main>
       </div>
       <ModalHost />

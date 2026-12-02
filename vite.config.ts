@@ -8,7 +8,17 @@ export default defineConfig({
     rollupOptions: {
       output: {
         entryFileNames: "assets/app.js",
-        chunkFileNames: "assets/[name].js",
+        // Nome com "impressão digital": depois de uma atualização, o navegador nunca mistura arquivos de versões diferentes.
+        chunkFileNames: "assets/[name]-[hash].js",
+        // Bibliotecas grandes em arquivos próprios: ficam guardadas no navegador entre uma atualização e outra.
+        manualChunks(id: string) {
+          if (!id.includes("node_modules")) return;
+          if (/recharts|d3-|victory/.test(id)) return "graficos";
+          if (/@supabase/.test(id)) return "supabase";
+          if (/jszip|pizzip|docxtemplater|mammoth|html2pdf|jspdf|html2canvas/.test(id)) return "documentos";
+          if (/react-dom|react-router|scheduler|\/react\//.test(id)) return "react";
+          return "bibliotecas";
+        },
         assetFileNames: "assets/[name][extname]",
       },
     },

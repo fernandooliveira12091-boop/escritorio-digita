@@ -1,0 +1,91 @@
+# Verificação semanal das chaves e tokens do sistema.
+# Testa cada um de verdade (sem gastar créditos) e avisa ANTES de quebrar: se algo falhar ou estiver
+# perto de vencer, deixa um aviso no sininho do sistema e marca esta execução como falha no GitHub.
+# O repositório é público: o log mostra só "ok"/"falhou" e datas, nunca os valores.
+name: Verificar chaves e tokens
+
+on:
+  schedule:
+    - cron: "23 11 * * 1" # toda segunda-feira, 08:23 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    env:
+      PROJECT_REF: lihwcjlstpgdqyvdkmjd
+      APP_ID: "1857514372231155"
+      GRAPH: https://graph.facebook.com/v23.0
+      WS: ${{ secrets.WHATSAPP_WORKSPACE_ID }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
+      WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+      WHATSAPP_APP_SECRET: ${{ secrets.WHATSAPP_APP_SECRET }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Testar cada chave
+        id: teste
+        run: |
+          problemas=()
+          ok() { echo "✓ $1"; }
+          falha() { echo "✗ $1"; problemas+=("$1"); }
+          code() { curl -s -o /dev/null -w "%{http_code}" "$@"; }
+
+          # Supabase (publicar o sistema e as funções)
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then falha "Token do Supabase não cadastrado";
+          elif [ "$(code -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" https://api.supabase.com/v1/projects)" = "200" ]; then ok "Token do Supabase";
+          else falha "Token do Supabase recusado (gere outro e atualize SUPABASE_ACCESS_TOKEN)"; fi
+
+          # Anthropic (IA do WhatsApp e dos documentos) — listar modelos não gasta créditos
+          if [ -z "$ANTHROPIC_API_KEY" ]; then falha "Chave da IA não cadastrada";
+          else s=$(code -H "x-api-key: $ANTHROPIC_API_KEY" -H "anthropic-version: 2023-06-01" "https://api.anthropic.com/v1/models?limit=1")
+            if [ "$s" = "200" ]; then ok "Chave da IA (Anthropic)"; else falha "Chave da IA recusada (HTTP $s)"; fi; fi
+
+          # WhatsApp: token, validade, número e chave secreta do app
+          if [ -z "$WHATSAPP_TOKEN" ]; then falha "Token do WhatsApp não cadastrado"; else
+            d=$(curl -s "$GRAPH/debug_token?input_token=$WHATSAPP_TOKEN&access_token=$WHATSAPP_TOKEN")
+            if [ "$(echo "$d" | jq -r '.data.is_valid')" = "true" ]; then
+              exp=$(echo "$d" | jq -r '.data.expires_at // 0')
+              if [ "$exp" = "0" ]; then ok "Token do WhatsApp (não expira)";
+              else dias=$(( (exp - $(date +%s)) / 86400 )); quando=$(date -u -d "@$exp" +%d/%m/%Y)
+                if [ "$dias" -lt 14 ]; then falha "Token do WhatsApp vence em $dias dia(s), em $quando"; else ok "Token do WhatsApp (vence em $quando)"; fi; fi
+              st=$(curl -s "$GRAPH/$WHATSAPP_PHONE_NUMBER_ID?fields=status,quality_rating&access_token=$WHATSAPP_TOKEN")
+              if [ "$(echo "$st" | jq -r '.status')" = "CONNECTED" ]; then ok "Número do WhatsApp conectado (qualidade: $(echo "$st" | jq -r '.quality_rating // "—"'))";
+              else falha "Número do WhatsApp não está conectado ($(echo "$st" | jq -r '.status // .error.message // "sem resposta"'))"; fi
+            else falha "Token do WhatsApp inválido ($(echo "$d" | jq -r '.data.error.message // .error.message // "sem detalhe"'))"; fi
+          fi
+          if [ -z "$WHATSAPP_APP_SECRET" ]; then falha "Chave secreta do app do WhatsApp não cadastrada";
+          elif [ "$(code "$GRAPH/$APP_ID?fields=name&access_token=$APP_ID|$WHATSAPP_APP_SECRET")" = "200" ]; then ok "Chave secreta do app do WhatsApp";
+          else falha "Chave secreta do app do WhatsApp não confere"; fi
+
+          # Busca automática nos tribunais
+          if [ -z "$CRON_SECRET" ]; then falha "CRON_SECRET não cadastrado (busca automática do DJEN desligada)"; else ok "CRON_SECRET cadastrado"; fi
+
+          {
+            echo "total=${#problemas[@]}"
+            echo "resumo<<FIM"; printf '%s; ' "${problemas[@]}"; echo; echo "FIM"
+          } >> "$GITHUB_OUTPUT"
+          echo; echo "${#problemas[@]} problema(s) encontrado(s)."
+
+      - name: Avisar no sininho do sistema
+        if: steps.teste.outputs.total != '0'
+        env:
+          RESUMO: ${{ steps.teste.outputs.resumo }}
+        run: |
+          # Precisa do token do Supabase funcionando; se for ele o problema, fica só a falha no GitHub.
+          id="n_chaves_$(date -u +%Y%m%d)"
+          dados=$(jq -n --arg id "$id" --arg t "Verificação semanal: ${RESUMO%; }. Veja Configurações › Agente de IA no WhatsApp." --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{id: $id, title: $t, createdAt: $at, read: false, link: "/configuracoes?secao=whatsapp"}')
+          case "$WS" in *[!0-9a-fA-F-]*|"") echo "WHATSAPP_WORKSPACE_ID ausente ou inválido: aviso não enviado."; exit 1 ;; esac
+          sql="insert into records (workspace_id, collection, id, data, client_id, updated_at)
+               values ('$WS', 'notifications', '$id', \$aviso\$$dados\$aviso\$::jsonb, 'verificacao', now())
+               on conflict (workspace_id, collection, id) do update set data = excluded.data, client_id = excluded.client_id, updated_at = now();"
+          q=$(jq -n --arg q "$sql" '{query: $q}')
+          s=$(curl -s -o /dev/null -w "%{http_code}" -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -d "$q")
+          if [ "$s" -lt 300 ]; then echo "Aviso deixado no sininho do sistema."; else echo "Não foi possível deixar o aviso no sistema (HTTP $s)."; fi
+          exit 1

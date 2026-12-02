@@ -1,24 +1,28 @@
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthGate } from "./components/auth/AuthGate";
 import { Layout } from "./components/layout/Layout";
-import Agenda from "./pages/Agenda";
-import Atendimento from "./pages/Atendimento";
-import Atividades from "./pages/Atividades";
-import Campanhas from "./pages/Campanhas";
-import Configuracoes from "./pages/Configuracoes";
-import Contatos from "./pages/Contatos";
-import { Perfil, Suporte } from "./pages/Conta";
-import Crm from "./pages/Crm";
-import Contratos from "./pages/Contratos";
-import AgentesAtendimento from "./pages/AgentesAtendimento";
-import Financeiro from "./pages/Financeiro";
-import Home from "./pages/Home";
-import Intimacoes from "./pages/Intimacoes";
-import Modelos from "./pages/Modelos";
-import Parceiros from "./pages/Parceiros";
-import ProcessoDetalhe from "./pages/ProcessoDetalhe";
-import Processos from "./pages/Processos";
-import Relatorios from "./pages/Relatorios";
+import { lazyPage } from "./lib/lazyPage";
+
+// Cada tela é carregada só quando é aberta.
+const Agenda = lazyPage(() => import("./pages/Agenda"));
+const Atendimento = lazyPage(() => import("./pages/Atendimento"));
+const Atividades = lazyPage(() => import("./pages/Atividades"));
+const Campanhas = lazyPage(() => import("./pages/Campanhas"));
+const Configuracoes = lazyPage(() => import("./pages/Configuracoes"));
+const Contatos = lazyPage(() => import("./pages/Contatos"));
+const Perfil = lazyPage(() => import("./pages/Conta").then((m) => ({ default: m.Perfil })));
+const Suporte = lazyPage(() => import("./pages/Conta").then((m) => ({ default: m.Suporte })));
+const Crm = lazyPage(() => import("./pages/Crm"));
+const Contratos = lazyPage(() => import("./pages/Contratos"));
+const AgentesAtendimento = lazyPage(() => import("./pages/AgentesAtendimento"));
+const Financeiro = lazyPage(() => import("./pages/Financeiro"));
+const Home = lazyPage(() => import("./pages/Home"));
+const Intimacoes = lazyPage(() => import("./pages/Intimacoes"));
+const Modelos = lazyPage(() => import("./pages/Modelos"));
+const Parceiros = lazyPage(() => import("./pages/Parceiros"));
+const ProcessoDetalhe = lazyPage(() => import("./pages/ProcessoDetalhe"));
+const Processos = lazyPage(() => import("./pages/Processos"));
+const Relatorios = lazyPage(() => import("./pages/Relatorios"));
 
 // HashRouter: funciona em qualquer hospedagem estática, sem configurar o servidor.
 export default function App() {
