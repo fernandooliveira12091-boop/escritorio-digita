@@ -1,4 +1,5 @@
 import { ArrowLeft, FileText, Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { usePermissions } from "../lib/permissions";
 import { useState, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { StatusDot } from "../components/tasks";
@@ -17,6 +18,7 @@ export default function ProcessoDetalhe() {
   const location = useLocation();
   const { processes, contacts, users, partners, tasks, transactions, settings, addMovement, patch } = useStore();
   const { openModal, showToast } = useUi();
+  const { canFinance } = usePermissions();
   const hashTab = location.hash.slice(1) as Tab;
   const [tab, setTab] = useState<Tab>(["andamentos", "tarefas", "documentos", "financeiro", "historico"].includes(hashTab) ? hashTab : "dados");
   const [movement, setMovement] = useState("");
@@ -76,7 +78,7 @@ export default function ProcessoDetalhe() {
       )}
       <Tabs value={tab} onChange={(t) => { setTab(t); if (t === "historico") patch("processes", p.id, { unreadHistory: false }); }} tabs={[
         { id: "dados", label: "Dados e partes" }, { id: "andamentos", label: `Andamentos (${p.movements.length})` }, { id: "tarefas", label: `Tarefas (${pTasks.length})` },
-        { id: "documentos", label: `Documentos (${p.documents.length})` }, { id: "financeiro", label: "Financeiro" }, { id: "historico", label: "Histórico" },
+        { id: "documentos", label: `Documentos (${p.documents.length})` }, ...(canFinance ? [{ id: "financeiro" as const, label: "Financeiro" }] : []), { id: "historico", label: "Histórico" },
       ]} />
 
       {tab === "dados" && (
@@ -174,7 +176,7 @@ export default function ProcessoDetalhe() {
         </div>
       )}
 
-      {tab === "financeiro" && (
+      {tab === "financeiro" && canFinance && (
         <div className="surface overflow-x-auto">
           <table className="w-full min-w-[520px] text-sm">
             <thead><tr className="border-b border-line dark:border-white/10"><th className="th">Vencimento</th><th className="th">Lançamento</th><th className="th">Situação</th><th className="th text-right">Valor</th></tr></thead>

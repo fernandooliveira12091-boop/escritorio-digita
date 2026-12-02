@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { uid } from "../lib/format";
 import { supabase } from "../lib/supabase";
 import { buildMockData, DEFAULT_OAB } from "../mocks/data";
+import { useMembership } from "../lib/permissions";
 import { ensureUnclassified } from "../../supabase/functions/_shared/actionType.ts";
 import type { Settings, User } from "../types";
 import { COLLECTION_KEYS, useStore, type CollectionKey, type Collections } from "./useStore";
@@ -136,6 +137,10 @@ export async function startSync(wsId: string, auth: { id: string; email: string;
   if (!supabase) return;
   stopSync();
   workspaceId = wsId;
+  // Papel no escritório (dono ou membro): decide o que as telas mostram; quem garante é o banco.
+  useMembership.setState({ isOwner: false });
+  void supabase.from("members").select("role").eq("workspace_id", wsId).eq("user_id", auth.id).maybeSingle()
+    .then(({ data }) => useMembership.setState({ isOwner: data?.role === "owner" }));
 
   // 1. Carrega todos os registros (em páginas de 1.000).
   const rows: { collection: string; id: string; data: unknown }[] = [];

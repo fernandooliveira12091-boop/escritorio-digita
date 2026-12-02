@@ -1,6 +1,7 @@
 import {
   BarChart3, Bot, Megaphone, MessageCircle, Briefcase, Calendar, CheckSquare, FileSignature, Handshake, Home, LifeBuoy, PanelLeftClose, PanelLeftOpen, Scale, Settings, Users, Wallet, Bell, X,
 } from "lucide-react";
+import { usePermissions } from "../../lib/permissions";
 import { NavLink } from "react-router-dom";
 import { BrandLogo } from "../ui/Brand";
 import { useUi } from "../../store/ui";
@@ -49,9 +50,10 @@ function Nav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () =>
       {collapsed ? <span className="sr-only">{it.label}</span> : <span className="truncate">{it.label}</span>}
     </NavLink>
   );
+  const { canFinance } = usePermissions();
   return (
     <nav aria-label="Navegação principal" className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-4">
-      {MAIN.map(item)}
+      {MAIN.filter((it) => canFinance || it.to !== "/financeiro").map(item)}
       <hr className="my-3 border-line dark:border-white/10" />
       {SECONDARY.map(item)}
     </nav>

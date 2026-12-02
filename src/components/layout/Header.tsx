@@ -1,4 +1,5 @@
 import { Bell, Briefcase, CheckSquare, ChevronDown, LogOut, Menu, Moon, Plus, Search, Sun, User as UserIcon, Users, Wallet } from "lucide-react";
+import { usePermissions } from "../../lib/permissions";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { normalize, relDateTime } from "../../lib/format";
@@ -94,6 +95,7 @@ function SyncBadge() {
 export function Header() {
   const { theme, toggleTheme, openModal, setMobileNav, showToast } = useUi();
   const user = useCurrentUser();
+  const { canFinance } = usePermissions();
   const { notifications, patch } = useStore();
   const navigate = useNavigate();
   const unread = notifications.filter((n) => !n.read).length;
@@ -152,7 +154,7 @@ export function Header() {
               <MenuItem onClick={() => { openModal({ kind: "task" }); close(); }}><CheckSquare size={16} /> Nova tarefa</MenuItem>
               <MenuItem onClick={() => { openModal({ kind: "contact" }); close(); }}><Users size={16} /> Novo contato</MenuItem>
               <MenuItem onClick={() => { openModal({ kind: "process" }); close(); }}><Briefcase size={16} /> Novo processo</MenuItem>
-              <MenuItem onClick={() => { openModal({ kind: "transaction", txKind: "receita" }); close(); }}><Wallet size={16} /> Nova receita/despesa</MenuItem>
+              {canFinance && <MenuItem onClick={() => { openModal({ kind: "transaction", txKind: "receita" }); close(); }}><Wallet size={16} /> Nova receita/despesa</MenuItem>}
             </>
           )}
         </Dropdown>

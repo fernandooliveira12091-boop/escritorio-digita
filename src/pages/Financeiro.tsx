@@ -1,5 +1,6 @@
 import { addMonths, endOfMonth, format, startOfMonth, subMonths } from "date-fns";
-import { ArrowLeftRight, ChevronLeft, ChevronRight, CreditCard, Landmark, Minus, PiggyBank, Plus, Wallet } from "lucide-react";
+import { usePermissions } from "../lib/permissions";
+import { ArrowLeftRight, Lock, ChevronLeft, ChevronRight, CreditCard, Landmark, Minus, PiggyBank, Plus, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Collapsible, Field } from "../components/ui/basics";
@@ -25,7 +26,22 @@ export function accountBalance(a: BankAccount, txs: Transaction[]) {
   }, a.initialBalance);
 }
 
+/** Só quem tem acesso ao financeiro abre a tela (o banco também bloqueia os dados). */
 export default function Financeiro() {
+  const { canFinance } = usePermissions();
+  if (!canFinance) {
+    return (
+      <div role="alert" className="surface mx-auto mt-10 max-w-md space-y-2 p-6 text-center">
+        <Lock size={28} className="mx-auto text-ink-muted" aria-hidden />
+        <h1 className="h2">Sem acesso ao Financeiro</h1>
+        <p className="muted text-sm">Peça ao dono do escritório, a um Gestor ou a um Administrador para ligar o seu “Acesso financeiro” em Configurações › Usuários.</p>
+      </div>
+    );
+  }
+  return <FinanceiroConteudo />;
+}
+
+function FinanceiroConteudo() {
   const { transactions, accounts, contacts, settings, patch } = useStore();
   const { openModal } = useUi();
   const chart = useChartTheme();

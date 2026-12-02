@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
+import { usePermissions } from "../lib/permissions";
 import { ReclassifyTypes } from "../components/ReclassifyTypes";
 import { UNCLASSIFIED_GROUP_ID, UNCLASSIFIED_TYPE_ID } from "../../supabase/functions/_shared/actionType.ts";
 import { useState, type ReactNode } from "react";
@@ -68,12 +69,15 @@ function Users() {
   const [status, setStatus] = useState<"ativos" | "inativos">("ativos");
   const [role, setRole] = useState<"" | Role>("");
   const [form, setForm] = useState<User | null>(null);
+  const { canAdmin } = usePermissions();
   const rows = users.filter((u) => (status === "ativos" ? u.active : !u.active)).filter((u) => !role || u.role === role);
   const columns: Column<User>[] = [
     { key: "name", header: "Nome", sortValue: (u) => u.name, render: (u) => <span className="flex items-center gap-3"><Avatar user={u} size={30} online={u.online} /><span><b className="font-medium">{u.name}</b><span className="muted block text-xs">{u.email}</span></span></span> },
     { key: "role", header: "Perfil", sortValue: (u) => u.role, render: (u) => <span>{u.role}{cloudMode && !u.authId && <span className="chip ml-2 bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400">Convite pendente</span>}</span> },
     { key: "goal", header: "Meta de pontos", sortValue: (u) => u.pointsGoal, render: (u) => <span className="tabular-nums">{u.pointsGoal}</span> },
-    { key: "fin", header: "Acesso financeiro", render: (u) => <span onClick={(e) => e.stopPropagation()}><Toggle checked={u.financeAccess} onChange={(v) => patch("users", u.id, { financeAccess: v })} label={`Acesso financeiro de ${u.name}`} /></span> },
+    { key: "fin", header: "Acesso financeiro", render: (u) => canAdmin
+      ? <span onClick={(e) => e.stopPropagation()}><Toggle checked={u.financeAccess} onChange={(v) => patch("users", u.id, { financeAccess: v })} label={`Acesso financeiro de ${u.name}`} /></span>
+      : <span>{u.financeAccess ? "Sim" : "Não"}</span> },
     { key: "created", header: "Cadastro", sortValue: (u) => u.createdAt, render: (u) => <span className="tabular-nums">{fmtDate(u.createdAt)}</span> },
   ];
   return (
@@ -85,14 +89,15 @@ function Users() {
       <Tabs value={tab} onChange={setTab} tabs={[{ id: "colab", label: "Colaboradores" }, { id: "times", label: "Times" }]} />
       {tab === "colab" ? (
         <>
+          {!canAdmin && <p className="rounded-lg bg-card px-3 py-2 text-sm dark:bg-white/5">Só o dono do escritório, Gestor ou Administrador cadastra pessoas e muda perfil e acesso ao financeiro. Seus dados pessoais ficam em <a className="link" href="#/perfil">Meu perfil</a>.</p>}
           <div className="flex flex-wrap items-center gap-2">
-            <button className="btn-primary" onClick={() => setForm({ id: uid("u"), name: "", email: "", role: "Colaborador", pointsGoal: 80, financeAccess: false, active: true, online: false, color: COLORS[users.length % COLORS.length], createdAt: new Date().toISOString() })}>
+            {canAdmin && <button className="btn-primary" onClick={() => setForm({ id: uid("u"), name: "", email: "", role: "Colaborador", pointsGoal: 80, financeAccess: false, active: true, online: false, color: COLORS[users.length % COLORS.length], createdAt: new Date().toISOString() })}>
               <Plus size={16} /> Adicionar novo usuário
-            </button>
+            </button>}
             <label><span className="sr-only">Situação</span><select className="input w-auto" value={status} onChange={(e) => setStatus(e.target.value as "ativos" | "inativos")}><option value="ativos">Ativos</option><option value="inativos">Inativos</option></select></label>
             <label><span className="sr-only">Perfil</span><select className="input w-auto" value={role} onChange={(e) => setRole(e.target.value as Role | "")}><option value="">Todos os perfis</option><option>Gestor</option><option>Administrador</option><option>Colaborador</option></select></label>
           </div>
-          <DataTable columns={columns} rows={rows} getId={(u) => u.id} onRowClick={setForm} />
+          <DataTable columns={columns} rows={rows} getId={(u) => u.id} onRowClick={canAdmin ? setForm : undefined} />
         </>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -355,13 +360,16 @@ function SectionBody({ section }: { section: Section }) {
 
 export default function Configuracoes() {
   const [params, setParams] = useSearchParams();
-  const section = (params.get("secao") as Section) in SECTIONS ? (params.get("secao") as Section) : "usuarios";
+  const { canFinance } = usePermissions();
+  const allowed = (k: Section) => canFinance || k !== "financeiro";
+  const asked = params.get("secao") as Section;
+  const section = asked in SECTIONS && allowed(asked) ? asked : "usuarios";
   return (
     <>
       <PageHeader title="Configurações" />
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
         <nav aria-label="Seções de configuração" className="flex gap-1 overflow-x-auto lg:flex-col">
-          {(Object.entries(SECTIONS) as [Section, string][]).map(([k, v]) => (
+          {(Object.entries(SECTIONS) as [Section, string][]).filter(([k]) => allowed(k)).map(([k, v]) => (
             <button key={k} onClick={() => setParams({ secao: k })} aria-current={section === k ? "page" : undefined}
               className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm font-medium ${section === k ? "bg-primary-soft text-primary dark:bg-primary/15" : "text-ink-muted hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"}`}>
               {v}

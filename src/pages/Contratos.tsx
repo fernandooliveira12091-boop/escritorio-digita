@@ -1,4 +1,5 @@
 import { DndContext, KeyboardSensor, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { usePermissions } from "../lib/permissions";
 import { format } from "date-fns";
 import { ClipboardPaste, Plus, ShieldAlert } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
@@ -177,7 +178,8 @@ function ContractModal({ initial, isNew, onClose, onSave, onDelete, users, partn
   const [launch, setLaunch] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const set = (x: Partial<Contract>) => setC((v) => ({ ...v, ...x }));
-  const canLaunch = c.stage === "fechado" && !c.financeLaunched && c.value > 0;
+  const { canFinance } = usePermissions();
+  const canLaunch = canFinance && c.stage === "fechado" && !c.financeLaunched && c.value > 0;
 
   const save = () => {
     let contactId = c.contactId;
@@ -238,7 +240,7 @@ function ContractModal({ initial, isNew, onClose, onSave, onDelete, users, partn
             <span>Lançar no <b>Financeiro</b> ao salvar: {c.installments > 1 ? `${c.installments} parcelas de honorários` : "honorários"} a partir de {fmtDate(c.firstDueDate)}{c.partnerValue > 0 ? ` e a parceria de ${brl(c.partnerValue)} como despesa` : ""}.</span>
           </label>
         )}
-        {c.financeLaunched && <p className="muted text-xs sm:col-span-2">Honorários já lançados no Financeiro. <Link className="link" to="/financeiro">Abrir Financeiro</Link></p>}
+        {c.financeLaunched && <p className="muted text-xs sm:col-span-2">Honorários já lançados no Financeiro.{canFinance && <> <Link className="link" to="/financeiro">Abrir Financeiro</Link></>}</p>}
       </div>
     </Modal>
   );

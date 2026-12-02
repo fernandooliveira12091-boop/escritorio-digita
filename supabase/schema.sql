@@ -72,9 +72,110 @@ create policy "membros convidam" on public.invites for insert to authenticated w
 drop policy if exists "membros cancelam convites" on public.invites;
 create policy "membros cancelam convites" on public.invites for delete to authenticated using (public.is_member(workspace_id));
 
+-- ---------- Permissões por pessoa ----------
+-- O cadastro de cada pessoa fica na coleção "users" (papel, "Acesso financeiro", vínculo com o login).
+-- Financeiro (lançamentos e contas bancárias): só o dono do escritório e quem tem "Acesso financeiro".
+-- Papel, acesso financeiro, e-mail e vínculo de login: só o dono, Gestor ou Administrador mudam.
+
+create or replace function public.is_finance_collection(c text) returns boolean
+language sql immutable as $$
+  select c in ('transactions', 'accounts');
+$$;
+
+-- Dono, ou cadastro ativo ligado a este login com papel Gestor/Administrador.
+create or replace function public.is_admin(ws uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_owner(ws) or exists (
+    select 1 from records
+     where workspace_id = ws and collection = 'users'
+       and data->>'authId' = auth.uid()::text
+       and coalesce((data->>'active')::boolean, true)
+       and data->>'role' in ('Gestor', 'Administrador'));
+$$;
+
+-- Dono, ou cadastro ativo ligado a este login com "Acesso financeiro".
+create or replace function public.has_finance(ws uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_owner(ws) or exists (
+    select 1 from records
+     where workspace_id = ws and collection = 'users'
+       and data->>'authId' = auth.uid()::text
+       and coalesce((data->>'active')::boolean, true)
+       and coalesce((data->>'financeAccess')::boolean, false));
+$$;
+
+revoke all on function public.is_admin(uuid) from public, anon;
+revoke all on function public.has_finance(uuid) from public, anon;
+grant execute on function public.is_admin(uuid) to authenticated;
+grant execute on function public.has_finance(uuid) to authenticated;
+
 drop policy if exists "membros acessam os dados" on public.records;
-create policy "membros acessam os dados" on public.records for all to authenticated
-  using (public.is_member(workspace_id)) with check (public.is_member(workspace_id));
+drop policy if exists "membros leem os dados" on public.records;
+drop policy if exists "membros criam dados" on public.records;
+drop policy if exists "membros alteram dados" on public.records;
+drop policy if exists "membros excluem dados" on public.records;
+create policy "membros leem os dados" on public.records for select to authenticated
+  using (public.is_member(workspace_id) and (not public.is_finance_collection(collection) or public.has_finance(workspace_id)));
+create policy "membros criam dados" on public.records for insert to authenticated
+  with check (public.is_member(workspace_id) and (not public.is_finance_collection(collection) or public.has_finance(workspace_id)));
+create policy "membros alteram dados" on public.records for update to authenticated
+  using (public.is_member(workspace_id) and (not public.is_finance_collection(collection) or public.has_finance(workspace_id)))
+  with check (public.is_member(workspace_id) and (not public.is_finance_collection(collection) or public.has_finance(workspace_id)));
+create policy "membros excluem dados" on public.records for delete to authenticated
+  using (public.is_member(workspace_id) and (not public.is_finance_collection(collection) or public.has_finance(workspace_id)));
+
+-- Impede que alguém se dê permissão editando o próprio cadastro (ou o de outra pessoa).
+create or replace function public.guard_users() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  me text := auth.uid()::text;
+  mail text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  ws uuid := coalesce(new.workspace_id, old.workspace_id);
+begin
+  if coalesce(new.collection, old.collection) <> 'users' then return coalesce(new, old); end if;
+  -- Funções do servidor e o painel do Supabase (sem login de pessoa) e quem administra: liberado.
+  if auth.uid() is null or public.is_admin(ws) then return coalesce(new, old); end if;
+
+  if tg_op = 'DELETE' then
+    raise exception 'Só o dono do escritório, Gestor ou Administrador pode excluir usuários.' using errcode = '42501';
+  end if;
+
+  if tg_op = 'INSERT' then
+    -- "Inserir ou atualizar" de um cadastro que já existe: quem decide é a regra de alteração abaixo.
+    if exists (select 1 from records where workspace_id = new.workspace_id and collection = 'users' and id = new.id) then
+      return new;
+    end if;
+    -- Cadastro novo de quem não administra: só o próprio, como Colaborador e sem acesso ao financeiro.
+    if coalesce(new.data->>'authId', '') <> me or lower(coalesce(new.data->>'email', '')) <> mail then
+      raise exception 'Só o dono do escritório, Gestor ou Administrador pode cadastrar outras pessoas.' using errcode = '42501';
+    end if;
+    new.data := new.data || jsonb_build_object('role', 'Colaborador', 'financeAccess', false);
+    return new;
+  end if;
+
+  -- UPDATE
+  if (new.data->'role') is distinct from (old.data->'role')
+     or coalesce((new.data->>'financeAccess')::boolean, false) is distinct from coalesce((old.data->>'financeAccess')::boolean, false)
+     or lower(coalesce(new.data->>'email', '')) is distinct from lower(coalesce(old.data->>'email', '')) then
+    raise exception 'Só o dono do escritório, Gestor ou Administrador pode mudar papel, acesso financeiro ou e-mail.' using errcode = '42501';
+  end if;
+  if coalesce(new.data->>'authId', '') is distinct from coalesce(old.data->>'authId', '') then
+    -- Vincular o próprio login: só num cadastro ainda sem vínculo e com o e-mail de quem está logado.
+    if coalesce(old.data->>'authId', '') <> '' or coalesce(new.data->>'authId', '') <> me or lower(coalesce(new.data->>'email', '')) <> mail then
+      raise exception 'Só o dono do escritório, Gestor ou Administrador pode mudar o vínculo de login.' using errcode = '42501';
+    end if;
+  end if;
+  if coalesce((new.data->>'active')::boolean, true) is distinct from coalesce((old.data->>'active')::boolean, true)
+     and not (coalesce(new.data->>'authId', '') = me and coalesce((new.data->>'active')::boolean, true)) then
+    raise exception 'Só o dono do escritório, Gestor ou Administrador pode ativar ou desativar usuários.' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists guard_users on public.records;
+create trigger guard_users before insert or update or delete on public.records
+  for each row execute function public.guard_users();
 
 -- Cria um escritório e torna quem criou o dono.
 create or replace function public.create_workspace(ws_name text) returns uuid
