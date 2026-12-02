@@ -192,6 +192,8 @@ export interface Intimation {
   partes?: string;
   partesList?: Party[];
   className?: string;
+  /** Prazo calculado automaticamente e a tarefa criada (tk_prazo_<id>). */
+  prazo?: { seguro: boolean; dias?: number; vencimento?: string; lembrete?: string; motivo: string; taskId: string; audiencia?: string };
 }
 
 export interface MonitoredTerm {

@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, subDays, subHours } from "date-fns";
-import { AlertTriangle, ExternalLink, Loader2, Printer, RefreshCw, Trash2 } from "lucide-react";
+import { AlarmClock, AlertTriangle, ExternalLink, Loader2, Printer, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Avatar, Collapsible, Field, Modal, PageHeader, Segmented } from "../components/ui/basics";
@@ -8,6 +8,7 @@ import { UserChipSelect } from "../components/ui/UserChipSelect";
 import { fmtDate, fmtDateTime, normalize, relDateTime } from "../lib/format";
 import { cloudMode } from "../lib/supabase";
 import { buscarIntimacoes, useAutoDjen } from "../lib/tribunais";
+import { brDate, calcularPrazo, tarefasDaIntimacao, ymdBrasilia } from "../lib/prazos";
 import { useUi } from "../store/ui";
 import { useStore } from "../store/useStore";
 import type { Intimation, MonitoredTerm } from "../types";
@@ -18,7 +19,8 @@ const UFS = ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "
 const fmtOab = (n: string) => Number(n).toLocaleString("pt-BR");
 
 export default function Intimacoes() {
-  const { intimations, monitoredTerms, processes, contacts, users, upsert, remove, patch } = useStore();
+  const { intimations, monitoredTerms, processes, contacts, users, tasks, settings, upsert, remove, patch } = useStore();
+  const [backfill, setBackfill] = useState(false);
   const { openModal, showToast } = useUi();
   const [period, setPeriod] = useState<Period>("30");
   const [resp, setResp] = useState<string[]>([]);
@@ -85,9 +87,37 @@ export default function Intimacoes() {
     .filter((i) => !court || i.court === court)
     .filter((i) => !search || normalize(`${i.number} ${i.text} ${i.court} ${i.orgao ?? ""} ${procName(i)}`).includes(normalize(search)));
 
+  // ---------- prazo automático ----------
+  const prazoTask = (i: Intimation) => tasks.find((t) => t.id === `tk_prazo_${i.id}`);
+  const gerar = (i: Intimation) => {
+    const p = procOf(i);
+    return tarefasDaIntimacao(
+      { id: i.id, text: i.text, publishedAt: i.publishedAt, court: i.court, number: i.number, processId: i.processId },
+      { responsibleId: p?.responsibleId ?? i.responsibleId, contactId: p?.contactIds[0], taskTypes: settings.taskTypes, now: new Date().toISOString() },
+    );
+  };
+  const criarPrazo = (i: Intimation) => {
+    const { tarefas, resumo } = gerar(i);
+    tarefas.filter((t) => !tasks.some((x) => x.id === t.id)).forEach((t) => upsert("tasks", t));
+    patch("intimations", i.id, { prazo: resumo });
+    return resumo;
+  };
+  // Intimações recebidas antes do prazo automático (ou sem tarefa): até 60 dias, ainda não tratadas.
+  const semPrazo = intimations.filter((i) => i.status !== "tratada" && !prazoTask(i) && Date.now() - new Date(i.publishedAt).getTime() < 60 * 864e5);
+  const prazoChip = (i: Intimation) => {
+    const t = prazoTask(i);
+    if (t?.status === "concluida") return <span className="chip bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-400">Cumprido</span>;
+    if (!i.prazo || !t) return <span className="muted">—</span>;
+    if (!i.prazo.seguro) return <span className="chip bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400" title={i.prazo.motivo}>Conferir prazo</span>;
+    const dias = Math.ceil((new Date(`${i.prazo.vencimento}T23:59:00-03:00`).getTime() - Date.now()) / 864e5);
+    const tone = dias < 0 ? "bg-gray-200 text-gray-700 dark:bg-white/10 dark:text-gray-300" : dias <= 3 ? "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-400" : "bg-primary-soft text-primary dark:bg-primary/15";
+    return <span className={`chip whitespace-nowrap ${tone}`} title={`${i.prazo.dias} dias úteis`}>{dias < 0 ? "Venceu" : "Vence"} {brDate(i.prazo.vencimento!)}</span>;
+  };
+
   const columns: Column<Intimation>[] = [
     { key: "proc", header: "Processo", sortValue: procName, render: (i) => <span className={i.status === "nova" ? "font-semibold" : ""}>{procName(i)}{i.orgao && <span className="muted block text-xs font-normal">{i.orgao}</span>}</span> },
     { key: "publishedAt", header: "Publicação", sortValue: (i) => i.publishedAt, render: (i) => <span className="tabular-nums">{fmtDate(i.publishedAt)}</span> },
+    { key: "prazo", header: "Prazo", sortValue: (i) => i.prazo?.vencimento ?? (i.prazo ? "0" : "9"), render: prazoChip },
     { key: "court", header: "Tribunal", sortValue: (i) => i.court, render: (i) => i.court },
     { key: "number", header: "Número do processo", render: (i) => <span className="whitespace-nowrap tabular-nums">{i.number}</span> },
     { key: "resp", header: "Responsável", render: (i) => <Avatar user={users.find((u) => u.id === i.responsibleId)} size={24} /> },
@@ -165,7 +195,10 @@ export default function Intimacoes() {
           sortOptions={[{ key: "publishedAt", label: "Publicação" }, { key: "court", label: "Tribunal" }]}
           sort={sort}
           onSort={setSort}
-          extra={<button className="btn" onClick={() => window.print()}><Printer size={16} /> Imprimir</button>}
+          extra={<>
+            {semPrazo.length > 0 && <button className="btn" onClick={() => setBackfill(true)}><AlarmClock size={16} /> Calcular prazos ({semPrazo.length})</button>}
+            <button className="btn" onClick={() => window.print()}><Printer size={16} /> Imprimir</button>
+          </>}
         />
         <DataTable columns={columns} rows={rows} getId={(i) => i.id} selectable sort={sort} onSortChange={setSort}
           emptyText={oabs.length ? "Nenhuma intimação neste período." : undefined}
@@ -178,6 +211,25 @@ export default function Intimacoes() {
             <Field label="UF">{(id) => <select id={id} className="input" value={oab.uf} onChange={(e) => setOab({ ...oab, uf: e.target.value })}>{UFS.map((u) => <option key={u}>{u}</option>)}</select>}</Field>
             <Field label="Número da OAB">{(id) => <input id={id} className="input tabular-nums" inputMode="numeric" placeholder="Ex.: 70620" value={oab.number} onChange={(e) => setOab({ ...oab, number: e.target.value.replace(/\D/g, "").slice(0, 7) })} />}</Field>
             <p className="muted text-xs sm:col-span-2">O sistema busca no DJEN as publicações em que esta OAB foi intimada, em qualquer tribunal que publique no DJEN. Para inscrição suplementar, cadastre a UF e o número dela também.</p>
+          </div>
+        </Modal>
+      )}
+      {backfill && (
+        <Modal title="Calcular prazos das intimações recebidas" wide onClose={() => setBackfill(false)} footer={<>
+          <button className="btn" onClick={() => setBackfill(false)}>Cancelar</button>
+          <button className="btn-primary" onClick={() => { semPrazo.forEach(criarPrazo); setBackfill(false); showToast(`${semPrazo.length} tarefa(s) de prazo criada(s). Veja em Atividades.`); }}>Criar {semPrazo.length} tarefa(s)</button>
+        </>}>
+          <p className="muted mb-3 text-sm">Intimações dos últimos 60 dias, ainda não tratadas e sem tarefa de prazo. Confira a lista antes de criar: o cálculo é automático e deve ser conferido.</p>
+          <div className="max-h-[50vh] overflow-auto rounded-lg border border-line dark:border-white/10">
+            <table className="w-full text-sm">
+              <thead className="sticky top-0 bg-card text-left dark:bg-[#171A21]"><tr><th className="p-2">Processo</th><th className="p-2">Publicação</th><th className="p-2">Prazo calculado</th></tr></thead>
+              <tbody className="divide-y divide-line dark:divide-white/5">
+                {semPrazo.map((i) => { const c = calcularPrazo(i.text, ymdBrasilia(i.publishedAt), i.court); return (
+                  <tr key={i.id}><td className="whitespace-nowrap p-2 tabular-nums">{i.number}</td><td className="p-2 tabular-nums">{fmtDate(i.publishedAt)}</td>
+                    <td className="p-2">{c.seguro ? <>{c.dias} dias úteis · <b>vence {brDate(c.vencimento!)}</b></> : <span className="text-amber-700 dark:text-amber-400">Conferir ({c.motivo})</span>}{c.audiencia && <span className="muted"> · audiência {brDate(c.audiencia.data)}</span>}</td></tr>
+                ); })}
+              </tbody>
+            </table>
           </div>
         </Modal>
       )}
@@ -198,6 +250,8 @@ export default function Intimacoes() {
               {reading.className && <><dt className="muted">Classe</dt><dd>{reading.className}</dd></>}
             </dl>
           )}
+          <PrazoBox i={reading} task={prazoTask(reading)} onCreate={() => { const r = criarPrazo(reading); showToast(r.seguro ? `Tarefa de prazo criada: vence ${brDate(r.vencimento!)}` : "Tarefa “Conferir prazo” criada"); }}
+            onOpen={(id) => { openModal({ kind: "taskDetail", taskId: id }); setReading(null); }} />
           {procOf(reading)?.needsReview && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">Processo cadastrado automaticamente. Abra o processo e vincule o cliente.</p>}
           <p className="whitespace-pre-wrap text-sm leading-relaxed">{reading.text || "Publicação sem texto."}</p>
           {reading.link && <a className="link mt-3 inline-flex items-center gap-1 text-sm" href={reading.link} target="_blank" rel="noreferrer">Ver documento no tribunal <ExternalLink size={14} /></a>}
@@ -221,5 +275,23 @@ function AutoStatus() {
       {text && <span className={`flex items-center gap-1.5 ${a.status === "error" ? "text-red-600 dark:text-red-400" : "muted"}`}>{a.status === "running" && <Loader2 size={14} className="animate-spin" />}{text}</span>}
       <span className="muted">Também automática às 7h e às 16h.</span>
     </>
+  );
+}
+
+/** Quadro do prazo dentro da intimação: cálculo passo a passo e a tarefa. */
+function PrazoBox({ i, task, onCreate, onOpen }: { i: Intimation; task?: { id: string; status: string }; onCreate: () => void; onOpen: (id: string) => void }) {
+  const c = calcularPrazo(i.text, ymdBrasilia(i.publishedAt), i.court);
+  return (
+    <section className={`mb-3 rounded-lg px-3 py-2 text-sm ${c.seguro ? "bg-primary-soft dark:bg-primary/10" : "bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200"}`} aria-label="Prazo">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-2 font-semibold"><AlarmClock size={16} aria-hidden />
+          {c.seguro ? `Prazo de ${c.dias} dias úteis: vence em ${brDate(c.vencimento!)}` : `Prazo não identificado: ${c.motivo}`}</p>
+        {task ? <button className="btn py-1 text-xs" onClick={() => onOpen(task.id)}>{task.status === "concluida" ? "Tarefa concluída" : "Abrir tarefa do prazo"}</button>
+          : <button className="btn-primary py-1 text-xs" onClick={onCreate}>{c.seguro ? "Criar tarefa do prazo" : "Criar tarefa “Conferir prazo”"}</button>}
+      </div>
+      <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs">{c.passos.map((p, k) => <li key={k}>{p}</li>)}</ul>
+      {c.audiencia && <p className="mt-1 text-xs">Audiência identificada: <b>{brDate(c.audiencia.data)}{c.audiencia.hora ? ` às ${c.audiencia.hora}` : ""}</b></p>}
+      <p className="mt-1 text-xs opacity-80">Cálculo automático: confira antes de protocolar.</p>
+    </section>
   );
 }

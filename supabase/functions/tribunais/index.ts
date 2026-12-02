@@ -6,6 +6,7 @@
 //   pelo sistema (usuário logado):  { action: "djen" | "datajud" | "sync", workspaceId, processIds? }
 //   pelo agendamento diário (pg_cron): { action: "cron" } com o cabeçalho x-cron-secret
 import { createClient } from "npm:@supabase/supabase-js@2.117.3";
+import { tarefasDaIntimacao } from "../_shared/prazos.ts";
 import { classifyAction, ensureUnclassified, UNCLASSIFIED_TYPE_ID, type Classification } from "../_shared/actionType.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -243,11 +244,25 @@ async function syncDjen(ws: string, days = 30, full = false) {
   }
   await putRecords(ws, "processes", [...newProcesses, ...[...touched].filter(([k]) => k.startsWith("p:")).map(([, v]) => v)]);
   await putRecords(ws, "intimations", [...touched].filter(([k]) => k.startsWith("i:")).map(([, v]) => v));
+  // Prazo automático: cada intimação nova vira uma tarefa de prazo (ou "Conferir prazo") e, se houver, de audiência.
+  const prazoTasks: Doc[] = [];
+  let prazosSeguros = 0;
+  for (const intim of newIntimations) {
+    const proc = intim.processId ? (byNumber.get(digits(intim.number)) ?? processes.find((p) => p.id === intim.processId)) : undefined;
+    const { tarefas, resumo } = tarefasDaIntimacao(
+      { id: intim.id, text: intim.text, publishedAt: intim.publishedAt, court: intim.court, number: intim.number, processId: intim.processId },
+      { responsibleId: proc?.responsibleId ?? owner?.id, contactId: proc?.contactIds?.[0], taskTypes: settings?.taskTypes ?? [], now: nowIso() },
+    );
+    intim.prazo = resumo;
+    if (resumo.seguro) prazosSeguros++;
+    prazoTasks.push(...tarefas);
+  }
   await putRecords(ws, "intimations", newIntimations);
+  await putRecords(ws, "tasks", prazoTasks);
   await putRecords(ws, "monitoredTerms", updatedTerms);
   if (newIntimations.length) {
     await putRecords(ws, "notifications", [{
-      id: `n_djen_${Date.now()}`, title: `${newIntimations.length} nova(s) intimação(ões) no DJEN${newProcesses.length ? `, ${newProcesses.length} processo(s) novo(s) para revisar` : ""}`,
+      id: `n_djen_${Date.now()}`, title: `${newIntimations.length} nova(s) intimação(ões) no DJEN${newProcesses.length ? `, ${newProcesses.length} processo(s) novo(s) para revisar` : ""}. Prazos: ${prazosSeguros} calculado(s)${newIntimations.length - prazosSeguros ? `, ${newIntimations.length - prazosSeguros} para conferir` : ""} — veja em Atividades`,
       createdAt: nowIso(), read: false, link: "/intimacoes",
     }]);
   }
