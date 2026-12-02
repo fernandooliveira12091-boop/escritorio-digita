@@ -62,6 +62,17 @@ jobs:
           elif [ "$(code "$GRAPH/$APP_ID?fields=name&access_token=$APP_ID|$WHATSAPP_APP_SECRET")" = "200" ]; then ok "Chave secreta do app do WhatsApp";
           else falha "Chave secreta do app do WhatsApp não confere"; fi
 
+          # Regras de permissão no banco (financeiro e cadastro de usuários) continuam ativas — só leitura
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
+            q='select (select count(*) from pg_policies where schemaname = $$public$$ and tablename = $$records$$ and qual like $$%has_finance%$$) as regras,
+                      (select count(*) from pg_trigger where tgname = $$guard_users$$ and not tgisinternal) as gatilho,
+                      (select count(*) from members where role = $$owner$$) as donos'
+            r=$(curl -s -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -d "$(jq -n --arg q "$q" '{query: $q}')")
+            if [ "$(echo "$r" | jq -r '.[0].regras // 0')" -ge 3 ] && [ "$(echo "$r" | jq -r '.[0].gatilho // 0')" = "1" ] && [ "$(echo "$r" | jq -r '.[0].donos // 0')" -ge 1 ]; then
+              ok "Permissões do financeiro ativas no banco"
+            else falha "Permissões do financeiro NÃO estão ativas no banco ($(echo "$r" | jq -c '.[0] // .message' 2>/dev/null))"; fi
+          fi
+
           # Busca automática nos tribunais
           if [ -z "$CRON_SECRET" ]; then falha "CRON_SECRET não cadastrado (busca automática do DJEN desligada)"; else ok "CRON_SECRET cadastrado"; fi
 
