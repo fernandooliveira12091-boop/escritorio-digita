@@ -7,7 +7,9 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        entryFileNames: "assets/app.js",
+        // Todos os arquivos com "impressão digital" no nome: a cada atualização o endereço muda
+        // e o navegador baixa a versão nova, em vez de continuar com a cópia antiga guardada.
+        entryFileNames: "assets/app-[hash].js",
         // Nome com "impressão digital": depois de uma atualização, o navegador nunca mistura arquivos de versões diferentes.
         chunkFileNames: "assets/[name]-[hash].js",
         // Bibliotecas grandes em arquivos próprios: ficam guardadas no navegador entre uma atualização e outra.
@@ -19,7 +21,7 @@ export default defineConfig({
           if (/react-dom|react-router|scheduler|\/react\//.test(id)) return "react";
           return "bibliotecas";
         },
-        assetFileNames: "assets/[name][extname]",
+        assetFileNames: "assets/[name]-[hash][extname]",
       },
     },
   },
