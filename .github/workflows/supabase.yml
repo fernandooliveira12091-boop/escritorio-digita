@@ -80,6 +80,7 @@ jobs:
           supabase functions deploy tribunais --project-ref "$PROJECT_REF" --no-verify-jwt --yes
           supabase functions deploy agenda --project-ref "$PROJECT_REF" --no-verify-jwt --yes
           supabase functions deploy whatsapp --project-ref "$PROJECT_REF" --no-verify-jwt --yes
+          supabase functions deploy cnis --project-ref "$PROJECT_REF" --no-verify-jwt --yes
 
       - name: Chaves do agente de IA no WhatsApp
         env:

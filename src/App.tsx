@@ -22,6 +22,7 @@ const Modelos = lazyPage(() => import("./pages/Modelos"));
 const Parceiros = lazyPage(() => import("./pages/Parceiros"));
 const ProcessoDetalhe = lazyPage(() => import("./pages/ProcessoDetalhe"));
 const Processos = lazyPage(() => import("./pages/Processos"));
+const Cnis = lazyPage(() => import("./pages/Cnis"));
 const Relatorios = lazyPage(() => import("./pages/Relatorios"));
 
 // HashRouter: funciona em qualquer hospedagem estática, sem configurar o servidor.
@@ -43,6 +44,7 @@ export default function App() {
             <Route path="/contatos" element={<Contatos />} />
             <Route path="/processos" element={<Processos />} />
             <Route path="/processos/:id" element={<ProcessoDetalhe />} />
+            <Route path="/cnis" element={<Cnis />} />
             <Route path="/intimacoes" element={<Intimacoes />} />
             <Route path="/parceiros" element={<Parceiros />} />
             <Route path="/modelos" element={<Modelos section="agentes" />} />

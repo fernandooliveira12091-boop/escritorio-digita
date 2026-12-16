@@ -400,3 +400,19 @@ export interface Settings {
   inbox: string;
   agent?: AgentSettings;
 }
+
+/** Pré-análise do CNIS salva (o PDF não é guardado; só os dados conferidos e os parâmetros). */
+export interface CnisAnalise {
+  id: string;
+  contactId?: string;
+  nome: string;
+  /** Data de referência: DER, parto, óbito, início da incapacidade... */
+  dataFato: string;
+  tipoFato: string;
+  sexo?: "F" | "M";
+  nascimento?: string;
+  dados: import("../../supabase/functions/_shared/cnis.ts").CnisDados;
+  createdBy?: string;
+  createdAt: string;
+  updatedAt: string;
+}

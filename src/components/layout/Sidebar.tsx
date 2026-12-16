@@ -1,5 +1,5 @@
 import {
-  BarChart3, Bot, Megaphone, MessageCircle, Briefcase, Calendar, CheckSquare, FileSignature, Handshake, Home, LifeBuoy, PanelLeftClose, Pin, Scale, Settings, Users, Wallet, Bell, X,
+  BarChart3, Bot, Megaphone, MessageCircle, Briefcase, Calendar, CheckSquare, FileSearch, FileSignature, Handshake, Home, LifeBuoy, PanelLeftClose, Pin, Scale, Settings, Users, Wallet, Bell, X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { usePermissions } from "../../lib/permissions";
@@ -17,6 +17,7 @@ const MAIN = [
   { to: "/campanhas", label: "Campanhas", icon: Megaphone },
   { to: "/contatos", label: "Contatos", icon: Users },
   { to: "/processos", label: "Processos", icon: Scale },
+  { to: "/cnis", label: "Análise CNIS", icon: FileSearch },
   { to: "/intimacoes", label: "Intimações", icon: Bell },
   { to: "/parceiros", label: "Parceiros", icon: Handshake },
   { to: "/modelos", label: "Modelos e IA", icon: Bot },
