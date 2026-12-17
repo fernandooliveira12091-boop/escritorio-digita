@@ -1,6 +1,7 @@
 import { ArrowLeft, BookOpen, Bot, Copy, Download, FileText, Plus, Save, Send, ShoppingCart, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { KitCliente } from "../components/KitCliente";
 import { EmptyState, Field, PageHeader } from "../components/ui/basics";
 import { askAgent, getSample } from "../lib/ai";
 import { buildContext, fillTemplate, textToDocx, VARIABLES } from "../lib/documents";
@@ -259,7 +260,7 @@ export default function Modelos({ section }: { section: Section }) {
         <SubNav value={section} />
         <div className="min-w-0">
           {section === "agentes" && (agent ? (agent.active ? <AgentChat agent={agent} /> : <EmptyState action={<Link className="link" to="/modelos">Ver agentes</Link>}>Este agente ainda não foi contratado.</EmptyState>) : <Agents />)}
-          {section === "meus" && <MyTemplates />}
+          {section === "meus" && <div className="space-y-6"><KitCliente /><div><h2 className="h2 mb-3">Modelos de texto</h2><MyTemplates /></div></div>}
           {section === "biblioteca" && <Library />}
         </div>
       </div>

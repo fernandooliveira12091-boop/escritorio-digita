@@ -399,6 +399,17 @@ export interface Settings {
   apiKey: string;
   inbox: string;
   agent?: AgentSettings;
+  /** Dados do escritório usados no kit do cliente (advogados, CPF/RG de quem contrata, conta para honorários). */
+  kitEscritorio?: import("../lib/kitText").KitEscritorio;
+}
+
+/** Dados preenchidos no kit do cliente (procuração, declaração e contrato). */
+export interface DocumentKit {
+  id: string;
+  contactId?: string;
+  cliente: import("../lib/kitText").KitCliente;
+  caso: import("../lib/kitText").KitCaso;
+  updatedAt: string;
 }
 
 /** Pré-análise do CNIS salva (o PDF não é guardado; só os dados conferidos e os parâmetros). */

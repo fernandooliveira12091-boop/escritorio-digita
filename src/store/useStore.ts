@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { buildMockData } from "../mocks/data";
 import type {
-  AccessLog, Agent, Attendant, CnisAnalise, BankAccount, Campaign, Contact, Contract, Conversation, Intimation, LegalProcess, MonitoredTerm, Notification, Partner, Settings, Task, Team, Template, Transaction, User,
+  AccessLog, Agent, Attendant, CnisAnalise, DocumentKit, BankAccount, Campaign, Contact, Contract, Conversation, Intimation, LegalProcess, MonitoredTerm, Notification, Partner, Settings, Task, Team, Template, Transaction, User,
 } from "../types";
 import { uid } from "../lib/format";
 import { cloudMode } from "../lib/supabase";
@@ -27,10 +27,11 @@ export interface Collections {
   conversations: Conversation[];
   attendants: Attendant[];
   cnisAnalyses: CnisAnalise[];
+  kits: DocumentKit[];
 }
 export type CollectionKey = keyof Collections;
 export const COLLECTION_KEYS: CollectionKey[] = [
-  "users", "teams", "contacts", "processes", "tasks", "transactions", "accounts", "agents", "templates", "partners", "intimations", "notifications", "monitoredTerms", "accessLogs", "campaigns", "conversations", "contracts", "attendants", "cnisAnalyses",
+  "users", "teams", "contacts", "processes", "tasks", "transactions", "accounts", "agents", "templates", "partners", "intimations", "notifications", "monitoredTerms", "accessLogs", "campaigns", "conversations", "contracts", "attendants", "cnisAnalyses", "kits",
 ];
 type Item<K extends CollectionKey> = Collections[K][number];
 

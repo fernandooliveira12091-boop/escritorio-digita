@@ -22,8 +22,13 @@ export async function saveFile(filename: string, data: Blob | string): Promise<b
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = filename;
+  // Sem acentos e sem caracteres proibidos: alguns navegadores trocam o nome por "download".
+  a.download = filename.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\\/:*?"<>|]+/g, "-");
+  a.style.display = "none";
+  // O link precisa estar na página para o navegador respeitar o nome do arquivo.
+  document.body.appendChild(a);
   a.click();
+  a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return true;
 }

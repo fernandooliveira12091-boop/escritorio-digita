@@ -349,7 +349,7 @@ export function buildMockData(now = new Date()) {
     ct(10, "negociacao", "BPC/LOAS", "Previdenciário", 0, { notes: "Aguardando laudo médico" }),
   ];
 
-  return { users, teams, contacts, processes, tasks, transactions, accounts, agents, templates, partners, intimations, notifications, settings, monitoredTerms: [DEFAULT_OAB()], accessLogs: [], campaigns, conversations, contracts, attendants: defaultAttendants(), cnisAnalyses: [] };
+  return { users, teams, contacts, processes, tasks, transactions, accounts, agents, templates, partners, intimations, notifications, settings, monitoredTerms: [DEFAULT_OAB()], accessLogs: [], campaigns, conversations, contracts, attendants: defaultAttendants(), cnisAnalyses: [], kits: [] };
 }
 
 /** OAB monitorada por padrão nas intimações. */
