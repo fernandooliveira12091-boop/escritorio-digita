@@ -1,5 +1,6 @@
 import { ChevronDown, Download, Eye, FileText, Plus, Save, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { gerarDocx } from "../lib/kit";
 import {
   BENEFICIOS, casoDoBeneficio, contrato, declaracao, DEFAULT_ESCRITORIO, EMPTY_CLIENTE, ESTADOS_CIVIS, procuracao, textoDoDoc,
@@ -47,7 +48,8 @@ const CAMPOS_CLIENTE: Txt[] = [
 ];
 
 export function KitCliente() {
-  const { contacts, kits, settings, upsert, remove, updateSettings } = useStore();
+  const { contacts, processes, kits, settings, upsert, remove, updateSettings } = useStore();
+  const [params] = useSearchParams();
   const showToast = useUi((s) => s.showToast);
   const { canAdmin } = usePermissions();
   const escritorio: KitEscritorio = { ...DEFAULT_ESCRITORIO, ...(settings.kitEscritorio ?? {}) };
@@ -97,6 +99,14 @@ export function KitCliente() {
       setBusy("");
     }
   };
+
+  // Vindo de um processo (?processo=id): já puxa o cliente dele.
+  const processoId = params.get("processo");
+  useEffect(() => {
+    const cid = processes.find((p) => p.id === processoId)?.contactIds[0];
+    if (cid && contacts.some((c) => c.id === cid)) puxarContato(cid);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [processoId]);
 
   const kitsOrdenados = [...kits].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 

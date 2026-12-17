@@ -172,7 +172,7 @@ export default function ProcessoDetalhe() {
             ))}
             {!p.documents.length && <li className="muted px-3 py-6 text-center text-sm">Nenhum documento.</li>}
           </ul>
-          <p className="muted text-xs">Para gerar procuração, contrato e outros a partir deste processo, use <Link className="link" to={`/modelos/meus?processo=${p.id}`}>Modelos e IA</Link>.</p>
+          <p className="muted text-xs">Para gerar a procuração, a declaração e o contrato deste cliente, use o <Link className="link" to={`/modelos/meus?processo=${p.id}`}>Kit do cliente</Link>.</p>
         </div>
       )}
 

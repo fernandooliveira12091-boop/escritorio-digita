@@ -1,16 +1,16 @@
-import { ArrowLeft, BookOpen, Bot, Copy, Download, FileText, Plus, Save, Send, ShoppingCart, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ArrowLeft, BookOpen, Bot, Copy, Download, FileText, Send, ShoppingCart } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { KitCliente } from "../components/KitCliente";
-import { EmptyState, Field, PageHeader } from "../components/ui/basics";
+import { EmptyState, PageHeader } from "../components/ui/basics";
 import { askAgent, getSample } from "../lib/ai";
-import { buildContext, fillTemplate, textToDocx, VARIABLES } from "../lib/documents";
+import { fillTemplate, textToDocx } from "../lib/documents";
 import { saveFile } from "../lib/files";
-import { fmtDate, initials, normalize, uid } from "../lib/format";
+import { initials, normalize } from "../lib/format";
 import { PUBLIC_LIBRARY } from "../mocks/data";
 import { useUi } from "../store/ui";
-import { useCurrentUser, useStore } from "../store/useStore";
-import type { Agent, ChatMessage, Template } from "../types";
+import { useStore } from "../store/useStore";
+import type { Agent, ChatMessage } from "../types";
 
 type Section = "agentes" | "meus" | "biblioteca";
 
@@ -68,7 +68,6 @@ function Agents() {
 }
 
 function AgentChat({ agent }: { agent: Agent }) {
-  const { upsert } = useStore();
   const showToast = useUi((s) => s.showToast);
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
@@ -123,7 +122,6 @@ function AgentChat({ agent }: { agent: Agent }) {
               <div className="mt-1 flex flex-wrap gap-1">
                 <button className="btn-ghost px-2 py-1 text-xs" onClick={() => navigator.clipboard?.writeText(m.text).then(() => showToast("Texto copiado"), () => showToast("Selecione o texto para copiar"))}><Copy size={14} /> Copiar</button>
                 <button className="btn-ghost px-2 py-1 text-xs" onClick={async () => saveFile(`${agent.name} - minuta.docx`, await textToDocx(m.text))}><Download size={14} /> Baixar .docx</button>
-                <button className="btn-ghost px-2 py-1 text-xs" onClick={() => { upsert("templates", { id: uid("tp"), name: msgs[i - 1]?.text.slice(0, 60) || "Minuta", area: agent.area, content: m.text, updatedAt: new Date().toISOString() }); showToast("Salvo em Meus modelos"); }}><Save size={14} /> Salvar como modelo</button>
               </div>
             )}
           </div>
@@ -140,92 +138,7 @@ function AgentChat({ agent }: { agent: Agent }) {
   );
 }
 
-function MyTemplates() {
-  const { templates, contacts, processes, settings, upsert, remove } = useStore();
-  const user = useCurrentUser();
-  const showToast = useUi((s) => s.showToast);
-  const [params] = useSearchParams();
-  const [selId, setSelId] = useState(templates[0]?.id ?? "");
-  const [contactId, setContactId] = useState("");
-  const [processId, setProcessId] = useState(params.get("processo") ?? "");
-  const [confirmDel, setConfirmDel] = useState(false);
-  const areaRef = useRef<HTMLTextAreaElement>(null);
-  const tpl = templates.find((t) => t.id === selId);
-  const proc = processes.find((p) => p.id === processId);
-  const contact = contacts.find((c) => c.id === (contactId || proc?.contactIds[0]));
-  const ctx = useMemo(() => buildContext({ contact, process: proc, settings, user }), [contact, proc, settings, user]);
-  const output = tpl ? fillTemplate(tpl.content, ctx) : "";
-  const missing = tpl ? [...new Set([...tpl.content.matchAll(/\{\{\s*([\w.]+)\s*\}\}/g)].map((m) => m[1]).filter((k) => !ctx[k]))] : [];
-
-  const update = (c: Partial<Template>) => tpl && upsert("templates", { ...tpl, ...c, updatedAt: new Date().toISOString() });
-  const insertVar = (key: string) => {
-    const el = areaRef.current;
-    if (!el || !tpl) return;
-    const tag = `{{${key}}}`;
-    const v = tpl.content.slice(0, el.selectionStart) + tag + tpl.content.slice(el.selectionEnd);
-    update({ content: v });
-    requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = el.selectionStart + tag.length; });
-  };
-
-  return (
-    <div className="grid gap-4 xl:grid-cols-[240px_1fr]">
-      <div className="space-y-2">
-        <button className="btn-primary w-full" onClick={() => { const t = { id: uid("tp"), name: "Novo modelo", area: "Geral", content: "", updatedAt: new Date().toISOString() }; upsert("templates", t); setSelId(t.id); }}><Plus size={16} /> Novo modelo</button>
-        <ul className="surface divide-y divide-line overflow-hidden dark:divide-white/5">
-          {templates.map((t) => (
-            <li key={t.id}>
-              <button onClick={() => { setSelId(t.id); setConfirmDel(false); }} className={`block w-full px-3 py-2.5 text-left ${t.id === selId ? "bg-primary-soft dark:bg-primary/15" : "hover:bg-card dark:hover:bg-white/5"}`}>
-                <span className={`block truncate text-sm ${t.id === selId ? "font-semibold text-primary" : "font-medium"}`}>{t.name}</span>
-                <span className="muted text-xs">{t.area} · {fmtDate(t.updatedAt)}</span>
-              </button>
-            </li>
-          ))}
-          {!templates.length && <li className="muted p-4 text-sm">Nenhum modelo.</li>}
-        </ul>
-      </div>
-      {tpl ? (
-        <div className="grid min-w-0 gap-4 2xl:grid-cols-2">
-          <div className="card min-w-0 space-y-3">
-            <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
-              <Field label="Nome do modelo">{(id) => <input id={id} className="input" value={tpl.name} onChange={(e) => update({ name: e.target.value })} />}</Field>
-              <Field label="Área">{(id) => <input id={id} className="input" value={tpl.area} onChange={(e) => update({ area: e.target.value })} />}</Field>
-            </div>
-            <div>
-              <span className="label">Inserir variável no cursor</span>
-              <div className="flex flex-wrap gap-1">
-                {VARIABLES.map((v) => <button key={v.key} type="button" className="chip border border-line bg-white font-mono text-[11px] hover:border-primary dark:border-white/10 dark:bg-[#0F1115]" title={v.label} onClick={() => insertVar(v.key)}>{`{{${v.key}}}`}</button>)}
-              </div>
-            </div>
-            <Field label="Texto do modelo">{(id) => <textarea id={id} ref={areaRef} rows={18} className="input font-mono text-[13px] leading-relaxed" value={tpl.content} onChange={(e) => update({ content: e.target.value })} />}</Field>
-            <button className={`btn ${confirmDel ? "border-red-600 bg-red-600 text-white" : "text-red-600"}`} onClick={() => (confirmDel ? (remove("templates", tpl.id), setSelId(templates.find((t) => t.id !== tpl.id)?.id ?? ""), setConfirmDel(false)) : setConfirmDel(true))}>
-              <Trash2 size={16} /> {confirmDel ? "Confirmar exclusão" : "Excluir modelo"}
-            </button>
-          </div>
-          <div className="card min-w-0 space-y-3">
-            <h2 className="h2">Gerar documento</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="A partir do processo">{(id) => <select id={id} className="input" value={processId} onChange={(e) => setProcessId(e.target.value)}><option value="">Nenhum</option>{processes.map((p) => <option key={p.id} value={p.id}>{p.number} · {contacts.find((c) => c.id === p.contactIds[0])?.name}</option>)}</select>}</Field>
-              <Field label="Ou do contato">{(id) => <select id={id} className="input" value={contactId} onChange={(e) => setContactId(e.target.value)}><option value="">{proc ? "Cliente do processo" : "Nenhum"}</option>{[...contacts].sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}</Field>
-            </div>
-            {missing.length > 0 && <p className="text-xs text-amber-700 dark:text-amber-400">Sem dados para: {missing.map((m) => `{{${m}}}`).join(", ")}. Eles aparecem entre colchetes no documento.</p>}
-            <div className="max-h-[480px] overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-white p-5 font-serif text-[14px] leading-relaxed text-gray-900 dark:border-white/10">{output || "O documento aparece aqui."}</div>
-            <div className="flex flex-wrap gap-2">
-              <button className="btn-primary" disabled={!output} onClick={async () => saveFile(`${tpl.name}${contact ? ` - ${contact.name}` : ""}.docx`, await textToDocx(output))}><Download size={16} /> Baixar .docx</button>
-              <button className="btn" disabled={!output} onClick={() => navigator.clipboard?.writeText(output).then(() => showToast("Texto copiado"), () => showToast("Selecione o texto para copiar"))}><Copy size={16} /> Copiar texto</button>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <EmptyState>Crie um modelo ou copie um da biblioteca pública.</EmptyState>
-      )}
-    </div>
-  );
-}
-
 function Library() {
-  const { upsert } = useStore();
-  const showToast = useUi((s) => s.showToast);
-  const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [area, setArea] = useState("");
   const areas = [...new Set(PUBLIC_LIBRARY.map((t) => t.area))].sort();
@@ -241,7 +154,7 @@ function Library() {
           <li key={t.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <FileText size={18} className="text-primary" />
             <span className="min-w-0 flex-1"><span className="block font-medium">{t.name}</span><span className="muted text-xs">{t.area}</span></span>
-            <button className="btn" onClick={() => { upsert("templates", { ...t, id: uid("tp"), updatedAt: new Date().toISOString() }); showToast("Copiado para Meus modelos"); navigate("/modelos/meus"); }}>Usar modelo</button>
+            <button className="btn" onClick={async () => saveFile(`${t.name}.docx`, await textToDocx(fillTemplate(t.content, {})))}><Download size={16} /> Baixar .docx</button>
           </li>
         ))}
         {!rows.length && <li className="muted p-6 text-center text-sm">Não encontramos nenhum registro.</li>}
@@ -260,7 +173,7 @@ export default function Modelos({ section }: { section: Section }) {
         <SubNav value={section} />
         <div className="min-w-0">
           {section === "agentes" && (agent ? (agent.active ? <AgentChat agent={agent} /> : <EmptyState action={<Link className="link" to="/modelos">Ver agentes</Link>}>Este agente ainda não foi contratado.</EmptyState>) : <Agents />)}
-          {section === "meus" && <div className="space-y-6"><KitCliente /><div><h2 className="h2 mb-3">Modelos de texto</h2><MyTemplates /></div></div>}
+          {section === "meus" && <KitCliente />}
           {section === "biblioteca" && <Library />}
         </div>
       </div>
