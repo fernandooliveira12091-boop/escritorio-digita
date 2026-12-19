@@ -10,6 +10,7 @@ import { campaignLink } from "../lib/whatsapp";
 import { useUi } from "../store/ui";
 import { useStore } from "../store/useStore";
 import type { Campaign, CampaignChannel } from "../types";
+import { HoldButton } from "../components/ui/actions";
 
 const CHANNEL: Record<CampaignChannel, string> = { meta: "Instagram/Facebook", tiktok: "TikTok", google: "Google", outro: "Outro" };
 const STATUS = { ativa: "Ativa", pausada: "Pausada", encerrada: "Encerrada" } as const;
@@ -24,7 +25,6 @@ export default function Campanhas() {
   const { campaigns, conversations, processes, settings, attendants, upsert, remove } = useStore();
   const showToast = useUi((s) => s.showToast);
   const [form, setForm] = useState<Campaign | null>(null);
-  const [confirmDel, setConfirmDel] = useState(false);
   const number = settings.agent?.whatsappNumber ?? "";
 
   const stats = (c: Campaign) => {
@@ -71,7 +71,7 @@ export default function Campanhas() {
         actions={
           <>
             <Link className="btn" to="/atendimento"><MessageCircle size={16} /> Atendimento</Link>
-            <button className="btn-primary" onClick={() => { setForm(newCampaign()); setConfirmDel(false); }}><Plus size={16} /> Nova campanha</button>
+            <button className="btn-primary" onClick={() => { setForm(newCampaign()); }}><Plus size={16} /> Nova campanha</button>
           </>
         }
       />
@@ -82,7 +82,7 @@ export default function Campanhas() {
         <KpiCard title="Contratos" value={totals.contracts} tone={totals.contracts ? "success" : "default"} subtitle={totals.leads ? `${Math.round((totals.contracts / totals.leads) * 100)}% dos leads` : "cards fechados no CRM"} />
       </div>
 
-      <DataTable columns={columns} rows={campaigns} getId={(c) => c.id} onRowClick={(c) => { setForm(c); setConfirmDel(false); }}
+      <DataTable columns={columns} rows={campaigns} getId={(c) => c.id} onRowClick={(c) => setForm(c)}
         emptyText="Nenhuma campanha. Clique em Nova campanha para gerar o link do anúncio." />
 
       <div className="card space-y-2 text-sm">
@@ -99,9 +99,9 @@ export default function Campanhas() {
         <Modal title={campaigns.some((c) => c.id === form.id) ? "Editar campanha" : "Nova campanha"} onClose={() => setForm(null)} wide footer={
           <>
             {campaigns.some((c) => c.id === form.id) && (
-              <button className={`btn mr-auto ${confirmDel ? "border-red-600 bg-red-600 text-white" : "text-red-600"}`} onClick={() => (confirmDel ? (remove("campaigns", form.id), setForm(null), showToast("Campanha excluída")) : setConfirmDel(true))}>
-                {confirmDel ? "Confirmar exclusão" : "Excluir"}
-              </button>
+              <HoldButton className="btn mr-auto text-red-600" onConfirm={() => { remove("campaigns", form.id); setForm(null); showToast("Campanha excluída"); }}>
+                Excluir
+              </HoldButton>
             )}
             <button className="btn" onClick={() => setForm(null)}>Cancelar</button>
             <button className="btn-primary" onClick={() => {

@@ -12,6 +12,7 @@ import { brDate, calcularPrazo, tarefasDaIntimacao, ymdBrasilia } from "../lib/p
 import { useUi } from "../store/ui";
 import { useStore } from "../store/useStore";
 import type { Intimation, MonitoredTerm } from "../types";
+import { HoldButton, ProgressButton } from "../components/ui/actions";
 
 type Period = "hoje" | "3" | "7" | "30" | "90";
 const STATUS = { nova: "Nova", lida: "Lida", tratada: "Tratada" } as const;
@@ -33,7 +34,6 @@ export default function Intimacoes() {
   const [reading, setReading] = useState<Intimation | null>(null);
   const [busy, setBusy] = useState(false);
   const [histDays, setHistDays] = useState(0); // 0 = só novidades
-  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
 
   const oabs = monitoredTerms.filter((t) => t.kind === "OAB");
   const lastSync = oabs.map((t) => t.lastSyncAt).filter(Boolean).sort().at(-1);
@@ -143,9 +143,9 @@ export default function Intimacoes() {
                 </select>
               </label>
             )}
-            <button className="btn-primary" onClick={syncNow} disabled={busy || !oabs.length}>
-              {busy ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />} {busy ? "Buscando…" : "Buscar agora"}
-            </button>
+            <ProgressButton busy={busy} onClick={syncNow} disabled={!oabs.length} expectedMs={20000} busyLabel={<><Loader2 size={16} className="animate-spin" /> Buscando no DJEN…</>}>
+              <RefreshCw size={16} /> Buscar agora
+            </ProgressButton>
           </>
         }
       />
@@ -162,11 +162,9 @@ export default function Intimacoes() {
             {oabs.map((t) => (
               <span key={t.id} className="chip border border-line bg-white py-1 dark:border-white/10 dark:bg-[#0F1115]">
                 {t.term}
-                <button aria-label={confirmRemove === t.id ? `Confirmar: parar de monitorar ${t.term}` : `Parar de monitorar ${t.term}`}
-                  className={confirmRemove === t.id ? "rounded bg-red-600 px-1 text-white" : ""}
-                  onClick={() => (confirmRemove === t.id ? (remove("monitoredTerms", t.id), setConfirmRemove(null)) : setConfirmRemove(t.id))}>
-                  {confirmRemove === t.id ? "Remover?" : <Trash2 size={12} />}
-                </button>
+                <HoldButton className="rounded px-0.5" label={`Parar de monitorar ${t.term}`} hint="Segure para parar de monitorar" onConfirm={() => remove("monitoredTerms", t.id)}>
+                  <Trash2 size={12} />
+                </HoldButton>
               </span>
             ))}
           </div>

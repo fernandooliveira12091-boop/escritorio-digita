@@ -7,6 +7,7 @@ import { useUi } from "../../store/ui";
 import type { Task } from "../../types";
 import { Field, Modal, Toggle } from "../ui/basics";
 import { UserChipSelect } from "../ui/UserChipSelect";
+import { HoldButton } from "../ui/actions";
 
 const local = (iso?: string) => (iso ? format(new Date(iso), "yyyy-MM-dd'T'HH:mm") : "");
 
@@ -22,7 +23,6 @@ export function TaskModal({ task, preset }: { task?: Task; preset?: Partial<Task
     },
   );
   const [calc, setCalc] = useState({ start: format(new Date(), "yyyy-MM-dd"), days: 15 });
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const set = (c: Partial<Task>) => setT((x) => ({ ...x, ...c }));
 
   const save = () => {
@@ -41,9 +41,7 @@ export function TaskModal({ task, preset }: { task?: Task; preset?: Partial<Task
       footer={
         <>
           {task && (
-            <button className={`btn mr-auto ${confirmDelete ? "border-red-600 bg-red-600 text-white" : "text-red-600"}`} onClick={() => (confirmDelete ? (remove("tasks", task.id), closeModal(), showToast("Tarefa excluída")) : setConfirmDelete(true))}>
-              {confirmDelete ? "Confirmar exclusão" : "Excluir"}
-            </button>
+            <HoldButton className="btn mr-auto text-red-600" onConfirm={() => { remove("tasks", task.id); closeModal(); showToast("Tarefa excluída"); }}>Excluir</HoldButton>
           )}
           <button className="btn" onClick={closeModal}>Cancelar</button>
           <button className="btn-primary" onClick={save}>Salvar</button>

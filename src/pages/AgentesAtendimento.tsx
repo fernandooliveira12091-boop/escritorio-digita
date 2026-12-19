@@ -9,6 +9,7 @@ import { simulateAgent, type SimulationResult } from "../lib/whatsapp";
 import { useUi } from "../store/ui";
 import { useStore } from "../store/useStore";
 import type { Attendant } from "../types";
+import { HoldButton } from "../components/ui/actions";
 
 const AREAS: Attendant["area"][] = ["Previdenciário", "Família", "Cível", "Outra"];
 const COLORS = ["#EC4899", "#8B5CF6", "#F59E0B", "#2F80ED", "#64748B", "#EF4444", "#10B981", "#0EA5E9"];
@@ -112,7 +113,6 @@ function AttendantModal({ value, isNew, onClose, onSave, onDelete, onTest }: {
   value: Attendant; isNew: boolean; onClose: () => void; onSave: (a: Attendant) => void; onDelete: (id: string) => void; onTest: (a: Attendant) => void;
 }) {
   const [a, setA] = useState(value);
-  const [confirmDel, setConfirmDel] = useState(false);
   const showToast = useUi((s) => s.showToast);
   const set = <K extends keyof Attendant>(k: K, v: Attendant[K]) => setA({ ...a, [k]: v });
   const valid = () => {
@@ -133,7 +133,7 @@ function AttendantModal({ value, isNew, onClose, onSave, onDelete, onTest }: {
   return (
     <Modal title={isNew ? "Novo agente especialista" : a.name} onClose={onClose} wide footer={
       <>
-        {!isNew && <button className={`btn mr-auto ${confirmDel ? "border-red-600 bg-red-600 text-white" : "text-red-600"}`} onClick={() => (confirmDel ? onDelete(a.id) : setConfirmDel(true))}>{confirmDel ? "Confirmar exclusão" : "Excluir"}</button>}
+        {!isNew && <HoldButton className="btn mr-auto text-red-600" onConfirm={() => onDelete(a.id)}>Excluir</HoldButton>}
         <button className="btn" onClick={onClose}>Cancelar</button>
         <button className="btn" onClick={() => valid() && onTest(a)}><MessageSquareText size={15} /> Salvar e testar</button>
         <button className="btn-primary" onClick={() => valid() && onSave(a)}>Salvar</button>

@@ -10,6 +10,7 @@ import { cloudMode } from "../lib/supabase";
 import { useUi } from "../store/ui";
 import { useCurrentUser, useStore } from "../store/useStore";
 import type { CnisAnalise } from "../types";
+import { HoldButton, ProgressBar } from "../components/ui/actions";
 
 const hoje = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 const vazio = (): CnisDados => ({ vinculos: [], recolhimentos: [], beneficios: [] });
@@ -82,7 +83,7 @@ export default function Cnis() {
               <li key={a.id} className="flex flex-wrap items-center gap-3 py-2">
                 <button className="link font-medium" onClick={() => abrir(a)}>{a.nome}</button>
                 <span className="muted">{FATOS.find((f) => f.id === a.tipoFato)?.label}: {br(a.dataFato)} · atualizada {br(a.updatedAt.slice(0, 10))}</span>
-                <button className="btn-icon ml-auto" aria-label={`Excluir análise de ${a.nome}`} onClick={() => { remove("cnisAnalyses", a.id); if (savedId === a.id) novo(); }}><Trash2 size={16} /></button>
+                <HoldButton className="btn-icon ml-auto" label={`Excluir análise de ${a.nome}`} onConfirm={() => { remove("cnisAnalyses", a.id); if (savedId === a.id) novo(); }}><Trash2 size={16} /></HoldButton>
               </li>
             ))}
           </ul>
@@ -100,7 +101,8 @@ export default function Cnis() {
             <label className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line px-4 py-6 text-center text-sm hover:border-primary dark:border-white/15 ${lendo ? "pointer-events-none opacity-60" : ""}`}
               onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void ler(f); }}>
               {lendo ? <Loader2 className="animate-spin text-primary" /> : <Upload className="text-primary" />}
-              <span><b>{lendo ? "Lendo o CNIS…" : "Enviar o PDF do CNIS"}</b>{!lendo && <span className="muted block">arraste aqui ou clique · baixado do Meu INSS · até 8 MB</span>}</span>
+              <ProgressBar busy={lendo} expectedMs={45000} />
+              <span><b>{lendo ? "Lendo o CNIS… pode levar até um minuto" : "Enviar o PDF do CNIS"}</b>{!lendo && <span className="muted block">arraste aqui ou clique · baixado do Meu INSS · até 8 MB</span>}</span>
               <input ref={fileRef} type="file" accept="application/pdf" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void ler(f); }} />
             </label>
             {erro && <p role="alert" className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300"><AlertTriangle size={16} className="mt-0.5 shrink-0" />{erro}</p>}

@@ -1,5 +1,5 @@
 import { CalendarPlus, CheckCircle2, Pencil, RotateCcw, Trash2 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { googleCalendarLink } from "../../lib/calendar";
 import { fmtDateTime } from "../../lib/format";
@@ -8,12 +8,12 @@ import { useStore } from "../../store/useStore";
 import { useUi } from "../../store/ui";
 import { Avatar, Modal } from "../ui/basics";
 import { STATE_STYLE, useTaskParties } from "../tasks";
+import { HoldButton } from "../ui/actions";
 
 export function TaskDetail({ taskId }: { taskId: string }) {
   const { tasks, users, processes, settings, completeTask, remove } = useStore();
   const { closeModal, openModal, showToast } = useUi();
   const parties = useTaskParties();
-  const [confirm, setConfirm] = useState(false);
   const t = tasks.find((x) => x.id === taskId);
   if (!t) return null;
   const st = taskState(t);
@@ -40,9 +40,9 @@ export function TaskDetail({ taskId }: { taskId: string }) {
       onClose={closeModal}
       footer={
         <>
-          <button className={`btn mr-auto ${confirm ? "border-red-600 bg-red-600 text-white" : "text-red-600"}`} onClick={() => (confirm ? (remove("tasks", t.id), closeModal(), showToast("Tarefa excluída")) : setConfirm(true))}>
-            <Trash2 size={16} /> {confirm ? "Confirmar exclusão" : "Excluir"}
-          </button>
+          <HoldButton className="btn mr-auto text-red-600" onConfirm={() => { remove("tasks", t.id); closeModal(); showToast("Tarefa excluída"); }}>
+            <Trash2 size={16} /> Excluir
+          </HoldButton>
           <button className="btn" onClick={() => openModal({ kind: "task", task: t })}><Pencil size={16} /> Editar</button>
           {t.status === "concluida" ? (
             <button className="btn" onClick={() => { completeTask(t.id, false); showToast("Tarefa reaberta"); }}><RotateCcw size={16} /> Reabrir</button>

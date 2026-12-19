@@ -13,6 +13,7 @@ import { useUi } from "../store/ui";
 import { useStore } from "../store/useStore";
 import type { Contact } from "../types";
 import { Field } from "./ui/basics";
+import { HoldButton, ProgressButton } from "./ui/actions";
 
 const novoCaso = () => casoDoBeneficio(BENEFICIOS[0]);
 
@@ -61,6 +62,7 @@ export function KitCliente() {
   const [preview, setPreview] = useState<string>("");
   const [abrirEscritorio, setAbrirEscritorio] = useState(false);
   const [busy, setBusy] = useState("");
+  const [feitos, setFeitos] = useState(0);
 
   const docs = useMemo(() => [procuracao(cliente, caso, escritorio), declaracao(cliente, caso), contrato(cliente, caso, escritorio)], [cliente, caso, escritorio]);
   const beneficio = BENEFICIOS.find((b) => b.id === caso.beneficioId) ?? BENEFICIOS[0];
@@ -88,10 +90,12 @@ export function KitCliente() {
 
   const gerar = async (lista: DocGerado[]) => {
     setBusy(lista.length > 1 ? "todos" : lista[0].arquivo);
+    setFeitos(0);
     try {
       salvar(true);
       for (const d of lista) {
         await saveFile(`${d.nome}${cliente.nome.trim() ? ` - ${cliente.nome.trim()}` : ""}.docx`, await gerarDocx(d));
+        setFeitos((n) => n + 1);
       }
     } catch (e) {
       showToast(e instanceof Error ? e.message : "Não foi possível gerar o documento");
@@ -246,16 +250,16 @@ export function KitCliente() {
                 ? <p className="text-xs text-amber-700 dark:text-amber-400">Falta: {d.faltando.join(", ")}. Sai em branco (____) para completar à mão.</p>
                 : <p className="text-xs text-emerald-700 dark:text-emerald-400">Pronto para gerar.</p>}
               <div className="mt-auto flex flex-wrap gap-2">
-                <button className="btn-primary" disabled={!!busy} onClick={() => gerar([d])}><Download size={16} /> {busy === d.arquivo ? "Gerando…" : "Gerar"}</button>
+                <ProgressButton busy={busy === d.arquivo} disabled={!!busy} expectedMs={1200} onClick={() => gerar([d])} busyLabel="Gerando…"><Download size={16} /> Gerar</ProgressButton>
                 <button className="btn" aria-pressed={preview === d.arquivo} onClick={() => setPreview((v) => (v === d.arquivo ? "" : d.arquivo))}><Eye size={16} /> Ver texto</button>
               </div>
             </div>
           ))}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="btn-primary" disabled={!!busy} onClick={() => gerar(docs)}><Download size={16} /> {busy === "todos" ? "Gerando…" : "Gerar os 3 documentos"}</button>
+          <ProgressButton busy={busy === "todos"} disabled={!!busy} progress={feitos / 3} onClick={() => gerar(docs)} busyLabel={`Gerando ${Math.min(feitos + 1, 3)} de 3…`}><Download size={16} /> Gerar os 3 documentos</ProgressButton>
           <button className="btn" onClick={() => salvar()}><Save size={16} /> Salvar dados</button>
-          {kits.some((k) => k.id === kitId) && <button className="btn" onClick={() => { remove("kits", kitId); novo(); showToast("Dados excluídos"); }}><Trash2 size={16} /> Excluir dados salvos</button>}
+          {kits.some((k) => k.id === kitId) && <HoldButton className="btn text-red-600" onConfirm={() => { remove("kits", kitId); novo(); showToast("Dados excluídos"); }}><Trash2 size={16} /> Excluir dados salvos</HoldButton>}
         </div>
         {preview && (
           <div className="max-h-[480px] overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-white p-5 font-serif text-[14px] leading-relaxed text-gray-900 dark:border-white/10">

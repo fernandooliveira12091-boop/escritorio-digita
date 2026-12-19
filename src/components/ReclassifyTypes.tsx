@@ -5,6 +5,7 @@ import { simulateReclassification, type ReclassifyRow } from "../lib/reclassify"
 import { uid } from "../lib/format";
 import { useUi } from "../store/ui";
 import { useStore } from "../store/useStore";
+import { ProgressButton } from "./ui/actions";
 
 /**
  * Correção dos processos do DJEN que receberam o tipo de ação errado.
@@ -108,7 +109,7 @@ export function ReclassifyTypes() {
               <>
                 <span className="self-center text-sm">Gravar {selected} alteração(ões)? O histórico de cada processo registra a correção.</span>
                 <button className="btn" onClick={() => setConfirm(false)}>Voltar</button>
-                <button className="btn-primary" disabled={busy} onClick={apply}>{busy && <Loader2 size={16} className="animate-spin" />} Confirmar e gravar</button>
+                <ProgressButton busy={busy} onClick={apply} expectedMs={3000} busyLabel={<><Loader2 size={16} className="animate-spin" /> Gravando…</>}>Confirmar e gravar</ProgressButton>
               </>
             ) : (
               <button className="btn-primary" disabled={!selected} onClick={() => setConfirm(true)}>Aplicar {selected} alteração(ões)</button>

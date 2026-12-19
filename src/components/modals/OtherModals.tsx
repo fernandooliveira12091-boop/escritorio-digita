@@ -7,14 +7,10 @@ import { useCurrentUser, useStore } from "../../store/useStore";
 import { useUi } from "../../store/ui";
 import type { Contact, LegalProcess, Transaction, TransactionKind } from "../../types";
 import { Field, Modal } from "../ui/basics";
+import { HoldButton } from "../ui/actions";
 
 function DeleteButton({ onConfirm }: { onConfirm: () => void }) {
-  const [armed, setArmed] = useState(false);
-  return (
-    <button className={`btn mr-auto ${armed ? "border-red-600 bg-red-600 text-white" : "text-red-600"}`} onClick={() => (armed ? onConfirm() : setArmed(true))}>
-      {armed ? "Confirmar exclusão" : "Excluir"}
-    </button>
-  );
+  return <HoldButton className="btn mr-auto text-red-600" onConfirm={onConfirm}>Excluir</HoldButton>;
 }
 
 export function ContactModal({ id }: { id?: string }) {
@@ -209,7 +205,6 @@ export function TransactionModal({ id, txKind }: { id?: string; txKind?: Transac
   const entryTx = preview.find((x) => x.installment!.number === 0);
   const parcels = preview.filter((x) => x.installment!.number > 0);
   const siblings = existing?.installment ? transactions.filter((x) => x.installment?.group === existing.installment!.group) : [];
-  const [confirmAll, setConfirmAll] = useState(false);
 
   const save = () => {
     if (!t.description.trim() && t.kind !== "transferencia") return showToast("Informe a descrição");
@@ -236,10 +231,10 @@ export function TransactionModal({ id, txKind }: { id?: string; txKind?: Transac
         <>
           {existing && <DeleteButton onConfirm={() => { remove("transactions", existing.id); closeModal(); showToast("Lançamento excluído"); }} />}
           {siblings.length > 1 && (
-            <button className={`btn ${confirmAll ? "border-red-600 bg-red-600 text-white" : "text-red-600"}`}
-              onClick={() => (confirmAll ? (removeMany("transactions", siblings.map((x) => x.id)), closeModal(), showToast(`${siblings.length} parcelas excluídas`)) : setConfirmAll(true))}>
-              {confirmAll ? `Confirmar: excluir as ${siblings.length} parcelas` : "Excluir todas as parcelas"}
-            </button>
+            <HoldButton className="btn text-red-600" hint={`Segure para excluir as ${siblings.length} parcelas`}
+              onConfirm={() => { removeMany("transactions", siblings.map((x) => x.id)); closeModal(); showToast(`${siblings.length} parcelas excluídas`); }}>
+              Excluir todas as parcelas
+            </HoldButton>
           )}
           <button className="btn" onClick={closeModal}>Cancelar</button>
           <button className={t.kind === "despesa" ? "btn border-red-600 bg-red-600 text-white hover:bg-red-700" : t.kind === "receita" ? "btn border-green-600 bg-green-600 text-white hover:bg-green-700" : "btn-primary"} onClick={save}>Salvar</button>

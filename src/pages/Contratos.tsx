@@ -16,6 +16,7 @@ import { inMonth } from "../lib/rules";
 import { useUi } from "../store/ui";
 import { useCurrentUser, useStore } from "../store/useStore";
 import type { Contact, Contract, ContractStage, Transaction } from "../types";
+import { HoldButton } from "../components/ui/actions";
 
 const STAGES: { id: ContractStage; label: string; tone: string }[] = [
   { id: "negociacao", label: "Em negociação", tone: "border-t-sky-400" },
@@ -176,7 +177,6 @@ function ContractModal({ initial, isNew, onClose, onSave, onDelete, users, partn
   const [c, setC] = useState(initial);
   const [newClient, setNewClient] = useState({ name: "", document: "" });
   const [launch, setLaunch] = useState(false);
-  const [confirmDel, setConfirmDel] = useState(false);
   const set = (x: Partial<Contract>) => setC((v) => ({ ...v, ...x }));
   const { canFinance } = usePermissions();
   const canLaunch = canFinance && c.stage === "fechado" && !c.financeLaunched && c.value > 0;
@@ -196,7 +196,7 @@ function ContractModal({ initial, isNew, onClose, onSave, onDelete, users, partn
   return (
     <Modal title={isNew ? "Novo contrato" : "Contrato"} onClose={onClose} wide footer={
       <>
-        {!isNew && <button className={`btn mr-auto ${confirmDel ? "border-red-600 bg-red-600 text-white" : "text-red-600"}`} onClick={() => (confirmDel ? onDelete(c.id) : setConfirmDel(true))}>{confirmDel ? "Confirmar exclusão" : "Excluir"}</button>}
+        {!isNew && <HoldButton className="btn mr-auto text-red-600" onConfirm={() => onDelete(c.id)}>Excluir</HoldButton>}
         <button className="btn" onClick={onClose}>Cancelar</button>
         <button className="btn-primary" onClick={save}>Salvar</button>
       </>
