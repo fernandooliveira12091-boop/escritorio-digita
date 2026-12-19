@@ -73,7 +73,7 @@ export default function Relatorios() {
   return (
     <>
       <PageHeader title="Relatórios" subtitle="Indicadores do mês atual." />
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="card flex gap-4">
           <div role="tablist" aria-orientation="vertical" className="flex flex-col gap-1">
             {(["agilidade", "produtividade"] as const).map((s) => (

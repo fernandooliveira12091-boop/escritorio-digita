@@ -100,7 +100,7 @@ function Users() {
           <DataTable columns={columns} rows={rows} getId={(u) => u.id} onRowClick={canAdmin ? setForm : undefined} />
         </>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {teams.map((t) => (
             <div key={t.id} className="card space-y-3">
               <label className="block"><span className="sr-only">Nome do time</span><input className="input font-semibold" value={t.name} onChange={(e) => upsert("teams", { ...t, name: e.target.value })} /></label>
@@ -130,7 +130,7 @@ function Users() {
               showToast(cloudMode && isNew ? `Convite criado. Peça para a pessoa criar a conta com ${form.email.trim()} em ${siteUrl()}` : "Usuário salvo");
             }}>Salvar</button></>
         }>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Nome" className="sm:col-span-2">{(id) => <input id={id} className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Field>
             <Field label="E-mail" className="sm:col-span-2">{(id) => <input id={id} type="email" className="input" disabled={!!form.authId} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />}</Field>
             {cloudMode && !users.some((u) => u.id === form.id) && <p className="muted text-xs sm:col-span-2">A pessoa recebe acesso ao escritório quando criar a conta com este e-mail na tela de login.</p>}
@@ -177,7 +177,7 @@ function WhatsappAgent() {
           <div><h2 className="h2">Agente de IA no WhatsApp</h2><p className="muted text-sm">Atende quem chega pelos anúncios, faz a triagem (Previdenciário, Cível e Família) e registra o lead no CRM. Ele se apresenta como assistente virtual, não dá parecer jurídico, não fala de honorários e passa para a equipe os casos urgentes.</p></div>
           <Toggle checked={agent.enabled} onChange={(v) => set({ enabled: v })} label="Agente ligado" />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Número do WhatsApp do escritório (usado nos links das campanhas)">{(id) => <input id={id} className="input" placeholder="+55 61 99999-9999" value={agent.whatsappNumber} onChange={(e) => set({ whatsappNumber: e.target.value })} />}</Field>
           <Field label="Horário de atendimento da equipe">{(id) => <input id={id} className="input" value={agent.officeHours} onChange={(e) => set({ officeHours: e.target.value })} />}</Field>
           <Field label="Instruções extras para o agente (opcional)" className="sm:col-span-2">{(id) => <textarea id={id} rows={3} className="input" placeholder="Ex.: Atendemos também por videochamada. Não atendemos causas trabalhistas." value={agent.instructions} onChange={(e) => set({ instructions: e.target.value })} />}</Field>
@@ -307,7 +307,7 @@ function SectionBody({ section }: { section: Section }) {
       ));
     case "financeiro":
       return card("Financeiro", "Categorias de receitas e despesas.", (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {(["receita", "despesa"] as const).map((k) => (
             <div key={k}><h3 className="mb-2 text-sm font-semibold">{k === "receita" ? "Receitas" : "Despesas"}</h3>
               <EditableList items={settings.categories[k].map((c) => ({ id: c, name: c }))} addLabel="Adicionar categoria" onChange={(l) => updateSettings({ categories: { ...settings.categories, [k]: l.map((x) => x.name) } })} />
@@ -367,7 +367,7 @@ export default function Configuracoes() {
   return (
     <>
       <PageHeader title="Configurações" />
-      <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Seções de configuração" className="flex gap-1 overflow-x-auto lg:flex-col">
           {(Object.entries(SECTIONS) as [Section, string][]).filter(([k]) => allowed(k)).map(([k, v]) => (
             <button key={k} onClick={() => setParams({ secao: k })} aria-current={section === k ? "page" : undefined}

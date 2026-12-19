@@ -49,7 +49,7 @@ export default function Atividades() {
   return (
     <>
       <PageHeader title="Atividades" subtitle="Tarefas, prazos e compromissos do escritório." />
-      <div className="grid gap-4 lg:grid-cols-[1fr_220px_300px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_220px_300px]">
         <div className="card">
           <h2 className="h2 mb-2">Atividade</h2>
           <div className="h-56">

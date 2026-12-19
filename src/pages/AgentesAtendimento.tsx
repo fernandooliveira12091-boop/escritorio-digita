@@ -45,7 +45,7 @@ export default function AgentesAtendimento() {
         }
       />
 
-      <section className="surface grid gap-4 p-4 text-sm md:grid-cols-3">
+      <section className="surface grid grid-cols-1 gap-4 p-4 text-sm md:grid-cols-3">
         <h2 className="sr-only">Como a conversa chega ao especialista</h2>
         {[
           ["1. Campanha", "Se a pessoa veio de uma campanha com especialista definido, ele atende desde a primeira mensagem."],
@@ -64,7 +64,7 @@ export default function AgentesAtendimento() {
           </EmptyState>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {attendants.map((a) => {
             const s = stats(a);
             const kws = a.keywords.split(",").map((k) => k.trim()).filter(Boolean);
@@ -139,7 +139,7 @@ function AttendantModal({ value, isNew, onClose, onSave, onDelete, onTest }: {
         <button className="btn-primary" onClick={() => valid() && onSave(a)}>Salvar</button>
       </>
     }>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Nome do agente">{(id) => <input id={id} className="input" placeholder="Ex.: Especialista em Salário-maternidade" value={a.name} onChange={(e) => set("name", e.target.value)} />}</Field>
         <Field label="Benefício ou assunto">{(id) => <input id={id} className="input" placeholder="Ex.: Salário-maternidade" value={a.benefit} onChange={(e) => set("benefit", e.target.value)} />}</Field>
         <Field label="Área">{(id) => <select id={id} className="input" value={a.area} onChange={(e) => set("area", e.target.value as Attendant["area"])}>{AREAS.map((x) => <option key={x}>{x}</option>)}</select>}</Field>

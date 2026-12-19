@@ -98,12 +98,12 @@ export default function Processos() {
   return (
     <>
       <PageHeader title="Processos" subtitle="Todos os processos e casos do escritório." />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <KpiCard title="Processos ativos" value={active} delta={{ ...compare(active, activePrev), previous: activePrev }} filter={{ active: kpi === "ativos", onToggle: () => setKpi(kpi === "ativos" ? "" : "ativos") }} />
         <KpiCard title="Fechamentos" value={closings} delta={{ ...compare(closings, closingsPrev), previous: closingsPrev }} filter={{ active: kpi === "fech", onToggle: () => setKpi(kpi === "fech" ? "" : "fech") }} />
         <KpiCard title="Arquivados este mês" value={archived} upIsBad delta={{ ...compare(archived, archivedPrev), previous: archivedPrev }} filter={{ active: kpi === "arq", onToggle: () => setKpi(kpi === "arq" ? "" : "arq") }} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="card">
           <h2 className="h2 mb-2">Volume por fase{typeFilterLabel && <span className="muted ml-2 text-sm font-normal">· {typeFilterLabel}</span>}</h2>
           <div className="h-56">

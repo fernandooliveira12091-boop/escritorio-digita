@@ -87,7 +87,7 @@ export function SyncBadge() {
 }
 
 const navPill = ({ isActive }: { isActive: boolean }) =>
-  `flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium transition sm:px-4 ${
+  `flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition sm:px-4 ${
     isActive
       ? "bg-navy-950 text-champagne shadow-soft dark:border dark:border-champagne/25 dark:bg-raised"
       : "text-ink-muted hover:text-ink dark:hover:text-white"
@@ -126,8 +126,8 @@ export function Header() {
         </Link>
 
         <nav aria-label="Navegação principal" className="mx-auto flex items-center gap-1 rounded-2xl border border-line bg-card/70 p-1 dark:border-white/10 dark:bg-navy-900/60">
-          <NavLink to="/home" className={navPill}><House size={18} aria-hidden /><span className="sr-only min-[420px]:not-sr-only">Meu Painel</span></NavLink>
-          <Link to="/aplicacoes" className={navPill({ isActive: emAplicacoes })} aria-current={emAplicacoes ? "page" : undefined}><LayoutGrid size={18} aria-hidden /><span className="sr-only min-[420px]:not-sr-only">Aplicações</span></Link>
+          <NavLink to="/home" className={navPill}><House size={18} aria-hidden /><span className="sr-only sm:not-sr-only">Meu Painel</span></NavLink>
+          <Link to="/aplicacoes" className={navPill({ isActive: emAplicacoes })} aria-current={emAplicacoes ? "page" : undefined}><LayoutGrid size={18} aria-hidden /><span className="sr-only sm:not-sr-only">Aplicações</span></Link>
         </nav>
 
         <div className="flex items-center gap-0.5 sm:gap-2">

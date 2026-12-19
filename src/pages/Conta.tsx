@@ -21,7 +21,7 @@ export function Suporte() {
   return (
     <>
       <PageHeader title="Suporte" subtitle="Dúvidas sobre o sistema, problemas de acesso ou sugestões: fale com o responsável pelo Escritório Digital." />
-      <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 max-w-3xl gap-4 sm:grid-cols-2">
         <div className="card flex flex-col gap-3">
           <div className="flex items-center gap-3">
             <MessageCircle className="text-green-600" />

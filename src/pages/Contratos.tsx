@@ -112,7 +112,7 @@ export default function Contratos() {
         subtitle="Contratos de honorários da negociação até a assinatura. Arraste os cards entre as etapas."
         actions={<button className="btn-primary" onClick={() => setForm(blank())}><Plus size={16} /> Novo contrato</button>}
       />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard title="Em negociação" value={open.length} subtitle={`${brl(sum(open))} em honorários`} />
         <KpiCard title="Fechados no mês" value={closedMonth.length} tone={closedMonth.length ? "success" : "default"} subtitle={brl(sum(closedMonth))} />
         <KpiCard title="Total fechado" value={contracts.filter((c) => c.stage === "fechado").length} subtitle={brl(sum(contracts.filter((c) => c.stage === "fechado")))} />
@@ -201,7 +201,7 @@ function ContractModal({ initial, isNew, onClose, onSave, onDelete, users, partn
         <button className="btn-primary" onClick={save}>Salvar</button>
       </>
     }>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Cliente *">
           {(id) => (
             <select id={id} className="input" value={c.contactId} onChange={(e) => set({ contactId: e.target.value })}>
@@ -303,7 +303,7 @@ function ImportModal({ onClose }: { onClose: () => void }) {
                 A coluna “{parsed.ignoredSecretColumns.join(", ")}” foi descartada: senhas não são guardadas no sistema. Recomendo apagá-la também da planilha.
               </p>
             )}
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Tipo de ação (para linhas sem essa coluna)">{(id) => <input id={id} className="input" placeholder="Ex.: Salário-maternidade" value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
               <Field label="Área">{(id) => <select id={id} className="input" value={area} onChange={(e) => setArea(e.target.value)}>{AREAS.map((a) => <option key={a}>{a}</option>)}</select>}</Field>
             </div>

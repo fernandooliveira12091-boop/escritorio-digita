@@ -63,7 +63,7 @@ export default function Atendimento() {
         subtitle="Conversas do WhatsApp atendidas pelo agente de IA. Assuma a conversa quando quiser falar direto com o cliente."
         actions={<><Link className="btn" to="/atendimento/agentes"><Bot size={16} /> Agentes por benefício</Link><Link className="btn" to="/campanhas"><Megaphone size={16} /> Campanhas</Link></>}
       />
-      <div className="grid min-h-[560px] gap-4 lg:grid-cols-[340px_1fr]">
+      <div className="grid grid-cols-1 min-h-[560px] gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
         <aside className={`surface flex min-w-0 flex-col overflow-hidden ${conv ? "hidden lg:flex" : "flex"}`}>
           <div className="space-y-2 border-b border-line p-3 dark:border-white/10">
             <label className="block"><span className="sr-only">Buscar conversa</span><input className="input" placeholder="Buscar por nome, telefone ou assunto" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
@@ -140,7 +140,7 @@ export default function Atendimento() {
                   {conv.lead.triagem?.length ? (
                     <details className="pt-1">
                       <summary className="cursor-pointer text-xs font-medium">Respostas da triagem{conv.lead.beneficio ? ` (${conv.lead.beneficio})` : ""}</summary>
-                      <dl className="mt-1 grid gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
+                      <dl className="mt-1 grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
                         {conv.lead.triagem.map((t, i) => <div key={i}><dt className="font-medium">{t.pergunta}</dt><dd className="muted">{t.resposta}</dd></div>)}
                       </dl>
                     </details>

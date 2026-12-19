@@ -48,7 +48,7 @@ export function TaskModal({ task, preset }: { task?: Task; preset?: Partial<Task
         </>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Título *" className="sm:col-span-2">{(id) => <input id={id} className="input" value={t.title} onChange={(e) => set({ title: e.target.value })} placeholder="Ex.: Réplica à contestação" />}</Field>
         <Field label="Tipo">
           {(id) => (

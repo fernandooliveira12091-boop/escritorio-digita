@@ -52,7 +52,7 @@ export default function Parceiros() {
           </select>
         </label>
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <KpiCard title="Processos compartilhados (ativos)" value={activeShared.length} />
         <KpiCard title="Demanda pendente pelo escritório" value={pendingOffice.length} subtitle="tarefas abertas da sua equipe" />
         <KpiCard title="Demanda pendente pelo parceiro" value={pendingPartner.length} tone={pendingPartner.length ? "danger" : "default"} subtitle="tarefas atrasadas aguardando retorno" />
@@ -91,7 +91,7 @@ export default function Parceiros() {
           <><button className="btn" onClick={() => setForm(null)}>Cancelar</button>
             <button className="btn-primary" onClick={() => { if (!form.name.trim()) return showToast("Informe o nome"); upsert("partners", form); setForm(null); showToast("Parceiro salvo"); }}>Salvar</button></>
         }>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Nome ou escritório" className="sm:col-span-2">{(id) => <input id={id} className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Field>
             <Field label="OAB">{(id) => <input id={id} className="input" value={form.oab} onChange={(e) => setForm({ ...form, oab: e.target.value })} />}</Field>
             <Field label="Telefone">{(id) => <input id={id} className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />}</Field>

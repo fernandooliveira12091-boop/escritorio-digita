@@ -44,7 +44,7 @@ function Taskscore() {
       </div>
       <div className="space-y-4">
         {rows.map(({ u, cur, prev, goal }) => (
-          <div key={u.id} className="grid grid-cols-[minmax(0,140px)_1fr] items-center gap-3">
+          <div key={u.id} className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)] items-center gap-3">
             <span className="flex min-w-0 items-center gap-2"><Avatar user={u} size={26} /><span className="truncate text-sm">{u.name.split(" ")[0]}</span></span>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -79,7 +79,7 @@ function Board({ tasks }: { tasks: Task[] }) {
   const parties = useTaskParties();
   const cols = (["pendente", "atrasada", "concluida"] as const).map((st) => ({ st, items: tasks.filter((t) => taskState(t) === st) }));
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
       {cols.map(({ st, items }) => (
         <div key={st} className="card space-y-2">
           <h3 className="flex justify-between text-xs font-semibold uppercase tracking-wider text-ink-muted"><span>{STATE_LABEL[st]}s</span><span>{items.length}</span></h3>
@@ -180,7 +180,7 @@ export default function Home() {
       {tab === "geral" && (
         <>
           {kpis}
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
             <div className="card space-y-3">
               <h2 className="h2">Atividades concluídas</h2>
               {doneNow.filter((t) => t.responsibleIds.includes(me.id)).length === 0 ? (

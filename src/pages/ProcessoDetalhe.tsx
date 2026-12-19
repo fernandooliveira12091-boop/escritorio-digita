@@ -36,7 +36,7 @@ export default function ProcessoDetalhe() {
   const movements = [...p.movements].sort((a, b) => b.date.localeCompare(a.date));
 
   const info: [string, ReactNode][] = [
-    ["Número (CNJ)", <span className="tabular-nums">{p.number || "—"}</span>],
+    ["Número (CNJ)", <span className="tabular-nums [overflow-wrap:anywhere]">{p.number || "—"}</span>],
     ["Tribunal", p.court],
     ["Classe (tribunal)", p.className ?? "—"],
     ["Órgão julgador", p.orgao ?? "—"],
@@ -57,7 +57,7 @@ export default function ProcessoDetalhe() {
       <Link to="/processos" className="muted inline-flex items-center gap-1 text-sm hover:text-ink"><ArrowLeft size={16} /> Processos</Link>
       <PageHeader
         title={client?.name ?? "Processo"}
-        subtitle={<>x {p.opposingParty || "—"} · <span className="tabular-nums">{p.number}</span></>}
+        subtitle={<>x {p.opposingParty || "—"} · <span className="tabular-nums [overflow-wrap:anywhere]">{p.number}</span></>}
         actions={
           <>
             <button className="btn" onClick={() => openModal({ kind: "task", preset: { processId: p.id, contactId: p.contactIds[0] } })}><Plus size={16} /> Tarefa</button>
@@ -82,10 +82,10 @@ export default function ProcessoDetalhe() {
       ]} />
 
       {tab === "dados" && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="card">
             <h2 className="h2 mb-3">Dados do processo</h2>
-            <dl className="grid grid-cols-[140px_1fr] gap-y-2 text-sm">
+            <dl className="grid grid-cols-[140px_minmax(0,1fr)] gap-y-2 text-sm">
               {info.map(([k, v]) => <div key={k} className="contents"><dt className="muted">{k}</dt><dd>{v ?? "—"}</dd></div>)}
             </dl>
           </div>

@@ -45,7 +45,7 @@ function Agents() {
   const showToast = useUi((s) => s.showToast);
   const navigate = useNavigate();
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {agents.map((a) => (
         <div key={a.id} className="card flex items-start gap-4">
           <AgentAvatar agent={a} />
@@ -169,7 +169,7 @@ export default function Modelos({ section }: { section: Section }) {
   return (
     <>
       <PageHeader title="Modelos e IA" subtitle="Agentes que redigem peças, seus modelos com variáveis e a biblioteca pública." />
-      <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <SubNav value={section} />
         <div className="min-w-0">
           {section === "agentes" && (agent ? (agent.active ? <AgentChat agent={agent} /> : <EmptyState action={<Link className="link" to="/modelos">Ver agentes</Link>}>Este agente ainda não foi contratado.</EmptyState>) : <Agents />)}

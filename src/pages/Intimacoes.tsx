@@ -205,7 +205,7 @@ export default function Intimacoes() {
 
       {termOpen && (
         <Modal title="Cadastrar OAB" onClose={() => setTermOpen(false)} footer={<><button className="btn" onClick={() => setTermOpen(false)}>Cancelar</button><button className="btn-primary" onClick={addOab}>Monitorar</button></>}>
-          <div className="grid gap-4 sm:grid-cols-[120px_1fr]">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[120px_minmax(0,1fr)]">
             <Field label="UF">{(id) => <select id={id} className="input" value={oab.uf} onChange={(e) => setOab({ ...oab, uf: e.target.value })}>{UFS.map((u) => <option key={u}>{u}</option>)}</select>}</Field>
             <Field label="Número da OAB">{(id) => <input id={id} className="input tabular-nums" inputMode="numeric" placeholder="Ex.: 70620" value={oab.number} onChange={(e) => setOab({ ...oab, number: e.target.value.replace(/\D/g, "").slice(0, 7) })} />}</Field>
             <p className="muted text-xs sm:col-span-2">O sistema busca no DJEN as publicações em que esta OAB foi intimada, em qualquer tribunal que publique no DJEN. Para inscrição suplementar, cadastre a UF e o número dela também.</p>
@@ -243,7 +243,7 @@ export default function Intimacoes() {
             {[reading.court, reading.orgao, reading.tipo, `publicada em ${fmtDateTime(reading.publishedAt)}`, reading.oab && `OAB ${reading.oab}`].filter(Boolean).join(" · ")}
           </p>
           {(reading.partes || reading.className) && (
-            <dl className="mb-3 grid grid-cols-[90px_1fr] gap-y-1 text-sm">
+            <dl className="mb-3 grid grid-cols-[90px_minmax(0,1fr)] gap-y-1 text-sm">
               {reading.partes && <><dt className="muted">Partes</dt><dd>{reading.partes}</dd></>}
               {reading.className && <><dt className="muted">Classe</dt><dd>{reading.className}</dd></>}
             </dl>

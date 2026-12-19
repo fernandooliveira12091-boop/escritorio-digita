@@ -117,7 +117,7 @@ function FinanceiroConteudo() {
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-3"><h1 className="h1">Financeiro</h1></div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard title="Saldo" value={brl(balance)} tone={balance < 0 ? "danger" : "default"} subtitle="Soma das contas bancárias" />
         <KpiCard title="Receita mensal prevista" value={brl(recPrev)} delta={{ ...compare(recPrev, sumOf(byDue("receita", prevYm))), previous: brl(sumOf(byDue("receita", prevYm))) }}
           subtitle={`Realizada: ${brl(recReal)}`} filter={{ active: kpi === "receita", onToggle: () => setKpi(kpi === "receita" ? "" : "receita") }} />
@@ -127,7 +127,7 @@ function FinanceiroConteudo() {
           filter={{ active: kpi === "atrasados", onToggle: () => setKpi(kpi === "atrasados" ? "" : "atrasados") }} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="card">
           <h2 className="h2 mb-2">Receitas x Despesas <span className="muted text-xs font-normal">por vencimento, próximos 5 meses</span></h2>
           <div className="h-64">

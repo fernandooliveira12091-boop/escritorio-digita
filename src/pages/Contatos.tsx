@@ -83,12 +83,12 @@ export default function Contatos() {
   return (
     <>
       <PageHeader title="Contatos" subtitle="Clientes e pessoas relacionadas aos processos." />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <KpiCard title="Contatos cadastrados" value={contacts.length} delta={{ ...compare(newNow, newPrev), previous: `${newPrev} novos` }} subtitle={`${newNow} novos este mês`} />
         <KpiCard title="Com processo ativo" value={contacts.filter((c) => active.has(c.id)).length} filter={{ active: kpi === "com", onToggle: () => setKpi(kpi === "com" ? "" : "com") }} />
         <KpiCard title="Sem processo ativo" value={contacts.filter((c) => !active.has(c.id)).length} filter={{ active: kpi === "sem", onToggle: () => setKpi(kpi === "sem" ? "" : "sem") }} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <MiniBars title="Top Origens" data={top(contacts.map((c) => c.origin))} />
         <MiniBars title="Faixa etária" data={ageData} />
         <MiniBars title="Top Profissões" data={top(contacts.map((c) => c.profession).filter(Boolean))} />
@@ -149,7 +149,7 @@ export default function Contatos() {
                       <tr className="border-b border-line bg-card dark:border-white/5 dark:bg-white/5">
                         <td />
                         <td colSpan={4} className="td">
-                          <dl className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-3">
+                          <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-xs sm:grid-cols-3">
                             <div><dt className="muted">CPF/CNPJ</dt><dd>{c.document || "—"}</dd></div>
                             <div><dt className="muted">E-mail</dt><dd>{c.email || "—"}</dd></div>
                             <div><dt className="muted">Nascimento</dt><dd>{fmtDate(c.birthDate)}</dd></div>

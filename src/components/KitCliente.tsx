@@ -137,7 +137,7 @@ export function KitCliente() {
       {/* Cliente */}
       <fieldset className="space-y-3">
         <legend className="mb-2 text-sm font-semibold">1. Cliente</legend>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Puxar dados de um contato" className="sm:col-span-2">{(id) => (
             <select id={id} className="input" value={contactId} onChange={(e) => puxarContato(e.target.value)}>
               <option value="">Digitar manualmente</option>
@@ -165,7 +165,7 @@ export function KitCliente() {
       {/* Caso */}
       <fieldset className="space-y-3">
         <legend className="mb-2 text-sm font-semibold">2. Caso e honorários</legend>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Benefício" className="sm:col-span-2">{(id) => (
             <select id={id} className="input" value={caso.beneficioId} onChange={(e) => { const b = BENEFICIOS.find((x) => x.id === e.target.value) ?? BENEFICIOS[0]; setCaso((v) => ({ ...casoDoBeneficio(b, v), condicao: v.condicao, fato: v.fato })); }}>
               {BENEFICIOS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
@@ -212,7 +212,7 @@ export function KitCliente() {
           <div className="space-y-4 border-t border-line px-4 py-4 dark:border-white/10">
             {!canAdmin && <p className="muted text-xs">Só quem administra o escritório pode alterar estes dados.</p>}
             <fieldset disabled={!canAdmin} className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Field label="Quem assina como CONTRATADO">{(id) => (
                   <select id={id} className="input" value={escritorio.contratadoId} onChange={(e) => setEsc({ contratadoId: e.target.value })}>
                     {escritorio.advogados.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
@@ -225,7 +225,7 @@ export function KitCliente() {
               </div>
               <div className="space-y-3">
                 {escritorio.advogados.map((a) => (
-                  <div key={a.id} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+                  <div key={a.id} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
                     <Field label="Advogado(a)" className="lg:col-span-2">{(id) => <input id={id} className="input" value={a.nome} onChange={(e) => setAdv(a.id, { nome: e.target.value })} />}</Field>
                     <Field label="Gênero">{(id) => <select id={id} className="input" value={a.sexo} onChange={(e) => setAdv(a.id, { sexo: e.target.value as Sexo })}><option value="F">Feminino</option><option value="M">Masculino</option></select>}</Field>
                     <Field label="OAB">{(id) => <input id={id} className="input" value={a.oab} onChange={(e) => setAdv(a.id, { oab: e.target.value })} />}</Field>
@@ -242,7 +242,7 @@ export function KitCliente() {
       {/* Gerar */}
       <div className="space-y-3">
         <p className="text-sm font-semibold">4. Gerar</p>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {docs.map((d) => (
             <div key={d.arquivo} className="flex flex-col gap-2 rounded-lg border border-line p-3 dark:border-white/10">
               <p className="flex items-center gap-2 font-medium"><FileText size={16} className="text-primary" /> {d.nome}</p>

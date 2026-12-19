@@ -54,7 +54,7 @@ export function TaskDetail({ taskId }: { taskId: string }) {
     >
       <div className="space-y-4">
         <span className={`chip border ${STATE_STYLE[st].pill}`}>{STATE_LABEL[st]}</span>
-        <dl className="grid grid-cols-[140px_1fr] gap-x-4 gap-y-2 text-sm">
+        <dl className="grid grid-cols-[140px_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
           {rows.map(([k, v]) => (
             <div key={k} className="contents">
               <dt className="muted">{k}</dt>

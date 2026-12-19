@@ -96,7 +96,7 @@ export default function Cnis() {
           <h2 className="h2">1. Extrato e data de referência</h2>
           {temDados && <button className="btn" onClick={novo}>Nova análise</button>}
         </div>
-        <div className="grid gap-4 md:grid-cols-[1.3fr_1fr]">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="space-y-3">
             <label className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line px-4 py-6 text-center text-sm hover:border-primary dark:border-white/15 ${lendo ? "pointer-events-none opacity-60" : ""}`}
               onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void ler(f); }}>
@@ -113,7 +113,7 @@ export default function Cnis() {
             </div>
             <p className="muted text-xs">O PDF é lido pela IA (Anthropic) e descartado; só fica salvo o que você conferir e salvar.{!cloudMode && " No modo demonstração a leitura do PDF não funciona: use o exemplo ou digite os vínculos."}</p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Cliente">{(id) => <select id={id} className="input" value={contactId} onChange={(e) => setContactId(e.target.value)}><option value="">— sem vínculo —</option>{[...contacts].sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}</Field>
             <Field label="Referência">{(id) => <select id={id} className="input" value={tipoFato} onChange={(e) => { setTipoFato(e.target.value); if (e.target.value === "hoje") setDataFato(hoje()); }}>{FATOS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}</select>}</Field>
             <Field label="Data">{(id) => <input id={id} type="date" className="input" value={dataFato} onChange={(e) => setDataFato(e.target.value)} />}</Field>
@@ -203,7 +203,7 @@ function Conferencia({ dados, onChange }: { dados: CnisDados; onChange: (d: Cnis
       <div className="space-y-2">
         <h3 className="font-semibold">Benefícios ({dados.beneficios.length})</h3>
         {dados.beneficios.map((b, i) => (
-          <div key={i} className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_auto]">
+          <div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
             <input aria-label="Espécie do benefício" className="input py-1" value={b.especie} onChange={(e) => setB(i, { especie: e.target.value })} />
             <input aria-label="Início do benefício" type="date" className="input py-1" value={b.inicio} onChange={(e) => setB(i, { inicio: e.target.value })} />
             <input aria-label="Fim do benefício" type="date" className="input py-1" value={b.fim ?? ""} onChange={(e) => setB(i, { fim: e.target.value || undefined })} />
@@ -231,7 +231,7 @@ function Resultado({ r, nome, onSave, onCopy, saved }: { r: ResultadoCnis; nome?
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="card"><p className="muted text-sm">Tempo de contribuição</p><p className="text-xl font-semibold">{r.tempoTexto}</p><p className="muted text-xs">até 13/11/2019: {amdTexto(r.tempoAteReformaDias)}{r.comPendentes.tempoDias !== r.tempoDias ? ` · com pendentes: ${amdTexto(r.comPendentes.tempoDias)}` : ""}</p></div>
         <div className="card"><p className="muted text-sm">Carência</p><p className="text-xl font-semibold">{r.carencia} contribuição(ões)</p><p className="muted text-xs">{r.comPendentes.carencia !== r.carencia ? `${r.comPendentes.carencia} com os períodos pendentes · ` : ""}{r.carenciaDesdeRefiliacao} desde a última refiliação</p></div>
         <div className="card"><p className="muted text-sm">Qualidade de segurado(a)</p><p className={`font-semibold ${tom}`}>{q.texto}</p>{q.ultimaContribuicao && <p className="muted text-xs">última contribuição: {q.ultimaContribuicao}</p>}</div>
@@ -304,7 +304,7 @@ function LinhaDoTempo({ r }: { r: ResultadoCnis }) {
       <h3 className="font-semibold">Linha do tempo</h3>
       <div className="space-y-1.5">
         {r.linha.map((p, i) => (
-          <div key={i} className="grid grid-cols-[minmax(110px,180px)_1fr] items-center gap-2 text-xs">
+          <div key={i} className="grid grid-cols-[minmax(110px,180px)_minmax(0,1fr)] items-center gap-2 text-xs">
             <span className="truncate" title={`${p.origem}: ${br(p.inicio)} a ${br(p.fim)}${p.nota ? ` (${p.nota})` : ""}`}>{p.origem}</span>
             <div className="relative h-4 rounded bg-card dark:bg-white/5">
               <div className={`absolute top-0 h-4 rounded ${p.conta ? "" : "opacity-40"}`} title={`${br(p.inicio)} a ${br(p.fim)}${p.nota ? ` – ${p.nota}` : ""}`}
@@ -312,7 +312,7 @@ function LinhaDoTempo({ r }: { r: ResultadoCnis }) {
             </div>
           </div>
         ))}
-        <div className="grid grid-cols-[minmax(110px,180px)_1fr] gap-2 text-[10px]">
+        <div className="grid grid-cols-[minmax(110px,180px)_minmax(0,1fr)] gap-2 text-[10px]">
           <span />
           <div className="relative h-4">{anos.filter((_, k) => k % passo === 0).map((y) => <span key={y} className="muted absolute -translate-x-1/2" style={{ left: `${pos(`${y}-01-01`)}%` }}>{y}</span>)}</div>
         </div>

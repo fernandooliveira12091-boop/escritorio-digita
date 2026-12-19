@@ -49,6 +49,9 @@
   .btn-icon { @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted transition hover:bg-gray-100 hover:text-ink dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white; }
   .input { @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink placeholder:text-ink-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 dark:border-white/10 dark:bg-page/60 dark:text-gray-100; }
   .label { @apply mb-1 block text-xs font-medium text-ink-muted; }
+  /* nomes longos numa lista de seleção não podem alargar a tela do celular */
+  select.input { @apply max-w-full truncate; }
+  select.input.w-auto { max-width: 18rem; }
   .th { @apply whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-ink-muted; }
   .td { @apply px-3 py-2.5 align-middle; }
   .muted { @apply text-ink-muted; }

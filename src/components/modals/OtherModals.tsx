@@ -39,7 +39,7 @@ export function ContactModal({ id }: { id?: string }) {
         </>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Nome *" className="sm:col-span-2">{(i) => <input id={i} className="input" value={c.name} onChange={(e) => set({ name: e.target.value })} />}</Field>
         <Field label="CPF/CNPJ">{(i) => <input id={i} className="input" inputMode="numeric" value={c.document} onChange={(e) => set({ document: maskDocument(e.target.value) })} />}</Field>
         <Field label="Celular">{(i) => <input id={i} className="input" inputMode="tel" value={c.phone} onChange={(e) => set({ phone: maskPhone(e.target.value) })} placeholder="(61) 90000-0000" />}</Field>
@@ -96,7 +96,7 @@ export function ProcessModal({ id, preset }: { id?: string; preset?: { funnelId?
         </>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Cliente *">
           {(i) => (
             <select id={i} className="input" value={p.contactIds[0] ?? ""} onChange={(e) => set({ contactIds: e.target.value ? [e.target.value] : [] })}>
@@ -241,7 +241,7 @@ export function TransactionModal({ id, txKind }: { id?: string; txKind?: Transac
         </>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {!existing && (
           <Field label="Tipo" className="sm:col-span-2">
             {(i) => (
