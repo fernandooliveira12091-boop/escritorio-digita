@@ -1,0 +1,34 @@
+name: Verificar app (PWA)
+
+# Confere em produção o aplicativo instalável e as notificações. Só mostra situações e contagens.
+on:
+  workflow_dispatch:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://escritorio.fernandooliveiraadvogado.com.br/
+      FN: https://lihwcjlstpgdqyvdkmjd.supabase.co/functions/v1/push
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Site, manifesto e Service Worker
+        run: |
+          fail=0
+          check() { code=$(curl -s -o /tmp/out -w "%{http_code} %{content_type}" "$SITE$1"); echo "$1 → $code"; case "$code" in 200*) ;; *) fail=1 ;; esac; }
+          check ""; check "manifest.webmanifest"; check "sw.js"; check "versao.json"; check "pwa/icon-512.png"; check "pwa/maskable-512.png"; check "pwa/apple-touch-icon.png"
+          curl -s "${SITE}manifest.webmanifest" | jq -r '"nome: \(.name) | curto: \(.short_name) | display: \(.display) | tema: \(.theme_color) | ícones: \(.icons|length)"'
+          v=$(curl -s "${SITE}versao.json" | jq -r .version); grep -q "const VERSION = \"$v\"" <(curl -s "${SITE}sw.js") && echo "versão publicada: $v (sw.js e versao.json iguais)" || { echo "::error::sw.js e versao.json com versões diferentes"; fail=1; }
+          curl -s "$SITE" | grep -q 'rel="manifest"' && echo "index.html aponta para o manifesto" || fail=1
+          curl -s "$SITE" | grep -q 'viewport-fit=cover' && echo "index.html com áreas seguras (viewport-fit=cover)" || fail=1
+          n=$(curl -s "${SITE}sw.js" | grep -o 'const PRECACHE = .*' | grep -oE 'supabase\.co|modelos-docx|token' | wc -l); echo "itens proibidos na lista de cache: $n"; [ "$n" = 0 ] || fail=1
+          exit $fail
+      - name: Função de notificações
+        run: |
+          k=$(curl -s -X POST "$FN" -H "Content-Type: application/json" -d '{"action":"chave"}' | jq -r '.publicKey // empty')
+          [ ${#k} -ge 80 ] && echo "chave pública do servidor: ok (${#k} caracteres)" || { echo "::error::função push sem chave"; exit 1; }
+          code=$(curl -s -o /tmp/c -w "%{http_code}" -X POST "$FN" -H "Content-Type: application/json" -d '{"action":"testar"}'); echo "teste sem login → $code (esperado 401)"; [ "$code" = 401 ] || exit 1
+          if [ -n "$CRON_SECRET" ]; then
+            code=$(curl -s -o /tmp/c -w "%{http_code}" -X POST "$FN" -H "Content-Type: application/json" -H "x-cron-secret: $CRON_SECRET" -d '{"action":"cron"}')
+            echo "lembretes (cron) → $code; escritórios com aparelhos inscritos: $(jq 'length' /tmp/c 2>/dev/null)"; [ "$code" = 200 ] || exit 1
+          fi
