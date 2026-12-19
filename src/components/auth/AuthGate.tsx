@@ -3,7 +3,7 @@ import { DATA_DELETION_URL, PRIVACY_URL } from "../../lib/legal";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { siteUrl, supabase } from "../../lib/supabase";
-import { initialData, startSync } from "../../store/sync";
+import { fetchRecords, initialData, startSync } from "../../store/sync";
 import { autoBuscarDjen } from "../../lib/tribunais";
 import { BrandLogo } from "../ui/Brand";
 import { useUi } from "../../store/ui";
@@ -158,6 +158,31 @@ function CreateWorkspace({ session, onCreated }: { session: Session; onCreated: 
   );
 }
 
+/** Enquanto confere a sessão e baixa os dados: a "casca" do sistema, para não parecer que voltou ao login. */
+function AppSkeleton() {
+  const theme = useUi((s) => s.theme);
+  useEffect(() => { document.documentElement.classList.toggle("dark", theme === "dark"); }, [theme]);
+  const b = "animate-pulse rounded-xl bg-line/70 dark:bg-white/[0.06]";
+  return (
+    <div className="flex min-h-full flex-col" role="status" aria-label="Carregando o sistema">
+      <header className="border-b border-line bg-surface/90 dark:border-white/10 dark:bg-navy-950/90">
+        <div className="mx-auto flex h-[68px] max-w-[1600px] items-center gap-2 px-3 sm:h-[76px] sm:gap-4 sm:px-8">
+          <BrandLogo variant="full" className="hidden md:inline-flex" imgClass="h-[54px] w-auto lg:h-[60px]" />
+          <BrandLogo variant="mono" className="md:hidden" imgClass="h-9 w-auto" />
+          <div className={`mx-auto h-12 w-[100px] sm:w-[260px] ${b}`} />
+          <div className="flex items-center gap-2">{[0, 1, 2].map((i) => <div key={i} className={`h-10 w-10 ${b}`} />)}<div className={`h-10 w-10 rounded-full ${b}`} /></div>
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-[1600px] flex-1 space-y-6 px-4 pt-6 sm:px-8 sm:pt-8">
+        <div className="space-y-3"><div className={`h-3 w-28 ${b}`} /><div className={`h-8 w-64 max-w-full ${b}`} /><div className={`h-4 w-80 max-w-full ${b}`} /></div>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className={`h-28 ${b}`} />)}</div>
+        <div className={`h-64 ${b}`} />
+        <span className="sr-only">Carregando…</span>
+      </main>
+    </div>
+  );
+}
+
 /** Exige login antes de mostrar o sistema. Sem Supabase configurado, mostra direto (modo demonstração). */
 export function AuthGate({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>(supabase ? "loading" : "ready");
@@ -166,6 +191,12 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   const enter = async (s: Session, created?: { id: string; withExamples: boolean }) => {
     setPhase("loading");
+    // O escritório da última vez: já começa a baixar os dados enquanto confere os convites.
+    const lastKey = `escritorio-digital-ws:${s.user.id}`;
+    let guess: string | null = null;
+    try { guess = created ? null : localStorage.getItem(lastKey); } catch { /* navegação privada */ }
+    const pre = guess ? fetchRecords(guess) : undefined;
+    pre?.catch(() => undefined);
     try {
       let wsId = created?.id;
       if (!wsId) {
@@ -175,7 +206,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
       }
       if (!wsId) return setPhase("noWorkspace");
       const auth = { id: s.user.id, email: s.user.email ?? "", name: authName(s) };
-      await startSync(wsId, auth, created ? initialData(created.withExamples, { ...auth, authId: s.user.id }) : undefined);
+      try { localStorage.setItem(lastKey, wsId); } catch { /* navegação privada */ }
+      await startSync(wsId, auth, created ? initialData(created.withExamples, { ...auth, authId: s.user.id }) : undefined, wsId === guess ? pre : undefined);
       setPhase("ready");
       // Ao entrar, busca publicações novas no DJEN em segundo plano.
       void autoBuscarDjen((r) => useUi.getState().showToast(
@@ -212,7 +244,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }, []);
 
   if (phase === "ready") return <>{children}</>;
-  if (phase === "loading") return <Shell><p className="muted flex items-center justify-center gap-2 py-6 text-sm"><Loader2 size={18} className="animate-spin" /> Carregando…</p></Shell>;
+  if (phase === "loading") return <AppSkeleton />;
   if (phase === "recovery") return <Shell><NewPassword onDone={() => session && enter(session)} /></Shell>;
   if (phase === "noWorkspace" && session) return <Shell><CreateWorkspace session={session} onCreated={(id, withExamples) => enter(session, { id, withExamples })} /></Shell>;
   if (phase === "error") return (

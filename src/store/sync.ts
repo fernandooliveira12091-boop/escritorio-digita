@@ -133,7 +133,21 @@ function linkCurrentUser(auth: { id: string; email: string; name: string }) {
 }
 
 /** Carrega o escritório do servidor e mantém tudo sincronizado. */
-export async function startSync(wsId: string, auth: { id: string; email: string; name: string }, seed?: ReturnType<typeof initialData>) {
+type RecordRow = { collection: string; id: string; data: unknown };
+
+/** Baixa todos os registros do escritório (em páginas de 1.000). */
+export async function fetchRecords(wsId: string): Promise<RecordRow[]> {
+  const rows: RecordRow[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase!.from("records").select("collection,id,data").eq("workspace_id", wsId).range(from, from + 999);
+    if (error) throw error;
+    rows.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
+  }
+  return rows;
+}
+
+export async function startSync(wsId: string, auth: { id: string; email: string; name: string }, seed?: ReturnType<typeof initialData>, prefetched?: Promise<RecordRow[]>) {
   if (!supabase) return;
   stopSync();
   workspaceId = wsId;
@@ -142,14 +156,8 @@ export async function startSync(wsId: string, auth: { id: string; email: string;
   void supabase.from("members").select("role").eq("workspace_id", wsId).eq("user_id", auth.id).maybeSingle()
     .then(({ data }) => useMembership.setState({ isOwner: data?.role === "owner" }));
 
-  // 1. Carrega todos os registros (em páginas de 1.000).
-  const rows: { collection: string; id: string; data: unknown }[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase.from("records").select("collection,id,data").eq("workspace_id", wsId).range(from, from + 999);
-    if (error) throw error;
-    rows.push(...(data ?? []));
-    if (!data || data.length < 1000) break;
-  }
+  // 1. Carrega todos os registros (já pedidos em paralelo ao entrar, quando possível).
+  const rows = await (prefetched ?? fetchRecords(wsId));
   const loaded = emptyCollections() as unknown as Record<string, unknown[]>;
   let settings: Settings | undefined;
   for (const r of rows) {
