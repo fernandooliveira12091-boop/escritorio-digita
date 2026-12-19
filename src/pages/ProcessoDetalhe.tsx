@@ -126,7 +126,7 @@ export default function ProcessoDetalhe() {
           <ol className="relative space-y-4 border-l-2 border-line pl-5 dark:border-white/10">
             {movements.map((m) => (
               <li key={m.id} className="relative">
-                <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-primary dark:border-[#171A21]" />
+                <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-primary dark:border-raised" />
                 <p className="text-sm font-medium">{m.text}</p>
                 <p className="muted text-xs tabular-nums">{fmtDateTime(m.date)}</p>
               </li>

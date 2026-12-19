@@ -148,7 +148,7 @@ function AttendantModal({ value, isNew, onClose, onSave, onDelete, onTest }: {
           <div className="flex flex-wrap gap-2 pt-1" role="radiogroup" aria-label="Cor do agente">
             {COLORS.map((c) => (
               <button key={c} type="button" role="radio" aria-checked={a.color === c} aria-label={c} onClick={() => set("color", c)}
-                className={`h-7 w-7 rounded-full ${a.color === c ? "ring-2 ring-primary ring-offset-2 dark:ring-offset-[#171A21]" : ""}`} style={{ background: c }} />
+                className={`h-7 w-7 rounded-full ${a.color === c ? "ring-2 ring-primary ring-offset-2 dark:ring-offset-raised" : ""}`} style={{ background: c }} />
             ))}
           </div>
         </div>
@@ -209,11 +209,11 @@ function TestChat({ attendant, onClose }: { attendant: Attendant; onClose: () =>
         <p className="muted text-sm">Escreva como se fosse um cliente. A resposta vem da IA de verdade, com o treinamento salvo, mas <b>nada é gravado nem enviado pelo WhatsApp</b>.</p>
         {!cloudMode && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">No modo demonstração não há IA conectada. O teste funciona no sistema online, com login.</p>}
         <p className="text-xs">Atendendo agora: <span className="chip text-white" style={{ background: now?.color ?? "#64748B" }}>{now?.name ?? "Triagem geral"}</span></p>
-        <div className="max-h-[42vh] min-h-[180px] space-y-2 overflow-y-auto rounded-lg bg-[#F5F6F8] p-3 dark:bg-[#0F1115]" aria-live="polite">
+        <div className="max-h-[42vh] min-h-[180px] space-y-2 overflow-y-auto rounded-lg bg-card p-3 dark:bg-page" aria-live="polite">
           {!msgs.length && <p className="muted py-8 text-center text-sm">Ex.: “Oi, vi o anúncio. Estou grávida e fui demitida em março.”</p>}
           {msgs.map((m, i) => (
             <div key={i} className={`max-w-[85%] ${m.from === "cliente" ? "" : "ml-auto"}`}>
-              <div className={`whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${m.from === "cliente" ? "bg-white dark:bg-[#171A21]" : "bg-green-100 text-green-950 dark:bg-green-900/40 dark:text-green-50"}`}>{m.text}</div>
+              <div className={`whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${m.from === "cliente" ? "bg-white dark:bg-raised" : "bg-green-100 text-green-950 dark:bg-green-900/40 dark:text-green-50"}`}>{m.text}</div>
               <p className={`muted mt-0.5 text-[11px] ${m.from === "cliente" ? "" : "text-right"}`}>{m.from === "cliente" ? "Você (como cliente)" : "IA"}</p>
             </div>
           ))}

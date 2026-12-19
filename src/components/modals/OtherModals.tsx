@@ -263,10 +263,10 @@ export function TransactionModal({ id, txKind }: { id?: string; txKind?: Transac
         {canSplit && (
           <div className="sm:col-span-2">
             <span className="label">Forma de pagamento</span>
-            <div role="radiogroup" aria-label="Forma de pagamento" className="inline-flex rounded-lg border border-line bg-white p-0.5 dark:border-white/10 dark:bg-[#0F1115]">
+            <div role="radiogroup" aria-label="Forma de pagamento" className="inline-flex rounded-lg border border-line bg-white p-0.5 dark:border-white/10 dark:bg-page">
               {[["avista", "À vista"], ["parcelado", "Parcelado"]].map(([k, l]) => (
                 <button key={k} type="button" role="radio" aria-checked={(k === "parcelado") === parcelado} onClick={() => setParcelado(k === "parcelado")}
-                  className={`rounded-md px-3 py-1.5 text-sm font-medium ${(k === "parcelado") === parcelado ? "bg-primary text-white" : "text-ink-muted hover:text-ink dark:text-gray-400"}`}>{l}</button>
+                  className={`rounded-md px-3 py-1.5 text-sm font-medium ${(k === "parcelado") === parcelado ? "bg-primary text-primary-on" : "text-ink-muted hover:text-ink dark:text-gray-400"}`}>{l}</button>
               ))}
             </div>
           </div>

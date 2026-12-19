@@ -30,8 +30,8 @@ let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useUi = create<UiState>()(
   persist(
     (set) => ({
-      // Sem preferência salva, segue o tema do sistema.
-      theme: typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+      // Novos usuários começam no escuro; quem já escolheu um tema continua com ele (salvo no navegador).
+      theme: "dark",
       sidebarPinned: false,
       mobileNavOpen: false,
       modal: null,

@@ -94,7 +94,7 @@ export default function Relatorios() {
             </ResponsiveContainer>
           </div>
         </div>
-        <div className="rounded-xl bg-primary p-4 text-white">
+        <div className="rounded-xl bg-primary p-4 text-primary-on">
           <h2 className="h2 mb-3">Tarefas com mais atrasos</h2>
           {overdue.length === 0 ? <p className="py-8 text-center text-white/90">Não há tarefas atrasadas :)</p> : (
             <ul className="space-y-2 text-sm">

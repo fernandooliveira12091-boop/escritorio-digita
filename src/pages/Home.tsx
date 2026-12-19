@@ -1,5 +1,6 @@
 import { format } from "date-fns";
-import { RefreshCw, TrendingUp } from "lucide-react";
+import { ptBR } from "date-fns/locale";
+import { CalendarDays, RefreshCw, TrendingUp } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { StatusDot, TaskLine, useTaskColumns, useTaskParties } from "../components/tasks";
@@ -172,14 +173,14 @@ export default function Home() {
 
   return (
     <>
-      <PageHeader title={`Olá, ${me.name.split(" ")[0]}`} subtitle="Acompanhe suas tarefas, metas e compromissos." actions={<UserChipSelect users={users} value={resp} onChange={setResp} />} />
-      <Tabs value={tab} onChange={setTab} tabs={[{ id: "geral", label: "Visão Geral" }, { id: "lista", label: "Lista" }, { id: "quadro", label: "Quadro" }, { id: "desempenho", label: "Desempenho" }, { id: "config", label: "Configurações" }]} />
+      <PageHeader eyebrow="Meu Painel" title={`Olá, ${me.name.split(" ")[0]}.`} subtitle="Acompanhe suas tarefas, metas e compromissos."
+        actions={<><span className="muted hidden items-center gap-2 text-sm md:flex"><CalendarDays size={16} aria-hidden /> {format(new Date(), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}</span><UserChipSelect users={users} value={resp} onChange={setResp} /></>} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ id: "geral", label: "Visão geral" }, { id: "lista", label: "Lista" }, { id: "quadro", label: "Quadro" }, { id: "desempenho", label: "Desempenho" }, { id: "config", label: "Configurações" }]} />
 
       {tab === "geral" && (
         <>
           {kpis}
-          <div className="grid gap-4 xl:grid-cols-[1fr_1fr_300px]">
-            <Taskscore />
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
             <div className="card space-y-3">
               <h2 className="h2">Atividades concluídas</h2>
               {doneNow.filter((t) => t.responsibleIds.includes(me.id)).length === 0 ? (
@@ -196,7 +197,10 @@ export default function Home() {
                 </ul>
               )}
             </div>
-            <MiniCalendar counts={eventCounts} footer={<button className="link" onClick={() => navigate("/agenda")}>Mostrar agenda completa ›</button>} />
+            <div className="space-y-4">
+              <MiniCalendar counts={eventCounts} footer={<button className="link" onClick={() => navigate("/agenda")}>Mostrar agenda completa ›</button>} />
+              <Taskscore />
+            </div>
           </div>
           <Collapsible title="Compromissos">
             {toolbar}

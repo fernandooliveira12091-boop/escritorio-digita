@@ -67,7 +67,7 @@ export function DataTable<T>({
     <div className="surface overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
-          <thead className="border-b border-line bg-white dark:border-white/10 dark:bg-[#12151B]">
+          <thead className="border-b border-line bg-white dark:border-white/10 dark:bg-surface">
             <tr>
               {selectable && (
                 <th className="th w-10">
@@ -187,7 +187,7 @@ export function DataTableToolbar({ primary, search, onSearch, filterContent, fil
       </label>
       {filterContent && (
         <button className="btn" onClick={() => setFilterOpen(true)}>
-          <Filter size={16} /> Filtrar{filterCount > 0 && <span className="chip bg-primary text-white">{filterCount}</span>}
+          <Filter size={16} /> Filtrar{filterCount > 0 && <span className="chip bg-primary text-primary-on">{filterCount}</span>}
         </button>
       )}
       {sortOptions && onSort && (

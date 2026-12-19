@@ -80,7 +80,7 @@ export default function Parceiros() {
         />
         <div className="flex flex-wrap gap-2">
           {partners.map((p) => (
-            <button key={p.id} className="chip border border-line bg-white px-3 py-1 dark:border-white/10 dark:bg-[#171A21]" onClick={() => setForm(p)}>{p.name} · {p.oab}</button>
+            <button key={p.id} className="chip border border-line bg-white px-3 py-1 dark:border-white/10 dark:bg-raised" onClick={() => setForm(p)}>{p.name} · {p.oab}</button>
           ))}
         </div>
         <DataTable columns={columns} rows={rows} getId={(p) => p.id} onRowClick={(p) => navigate(`/processos/${p.id}`)} />

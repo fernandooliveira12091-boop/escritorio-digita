@@ -28,7 +28,7 @@ function Shell({ children }: { children: ReactNode }) {
   const theme = useUi((s) => s.theme);
   useEffect(() => { document.documentElement.classList.toggle("dark", theme === "dark"); }, [theme]);
   return (
-    <main className="flex min-h-full items-center justify-center bg-card px-4 py-10 dark:bg-[#0F1115]">
+    <main className="flex min-h-full items-center justify-center bg-card px-4 py-10 dark:bg-page">
       <div className="w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center gap-4">
           <BrandLogo className="w-full max-w-[240px]" />

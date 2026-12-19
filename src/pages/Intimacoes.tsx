@@ -160,7 +160,7 @@ export default function Intimacoes() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="muted">Monitorando:</span>
             {oabs.map((t) => (
-              <span key={t.id} className="chip border border-line bg-white py-1 dark:border-white/10 dark:bg-[#0F1115]">
+              <span key={t.id} className="chip border border-line bg-white py-1 dark:border-white/10 dark:bg-page">
                 {t.term}
                 <HoldButton className="rounded px-0.5" label={`Parar de monitorar ${t.term}`} hint="Segure para parar de monitorar" onConfirm={() => remove("monitoredTerms", t.id)}>
                   <Trash2 size={12} />
@@ -220,7 +220,7 @@ export default function Intimacoes() {
           <p className="muted mb-3 text-sm">Intimações dos últimos 60 dias, ainda não tratadas e sem tarefa de prazo. Confira a lista antes de criar: o cálculo é automático e deve ser conferido.</p>
           <div className="max-h-[50vh] overflow-auto rounded-lg border border-line dark:border-white/10">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-card text-left dark:bg-[#171A21]"><tr><th className="p-2">Processo</th><th className="p-2">Publicação</th><th className="p-2">Prazo calculado</th></tr></thead>
+              <thead className="sticky top-0 bg-card text-left dark:bg-raised"><tr><th className="p-2">Processo</th><th className="p-2">Publicação</th><th className="p-2">Prazo calculado</th></tr></thead>
               <tbody className="divide-y divide-line dark:divide-white/5">
                 {semPrazo.map((i) => { const c = calcularPrazo(i.text, ymdBrasilia(i.publishedAt), i.court); return (
                   <tr key={i.id}><td className="whitespace-nowrap p-2 tabular-nums">{i.number}</td><td className="p-2 tabular-nums">{fmtDate(i.publishedAt)}</td>
