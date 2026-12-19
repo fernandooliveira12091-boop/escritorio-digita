@@ -81,7 +81,7 @@ export function ReclassifyTypes() {
           </div>
           <div className="max-h-[420px] overflow-auto rounded-lg border border-line dark:border-white/10">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-card text-left dark:bg-[#171A21]">
+              <thead className="sticky top-0 bg-card text-left dark:bg-raised">
                 <tr>
                   <th className="w-8 p-2"><span className="sr-only">Aplicar</span></th>
                   <th className="p-2">Processo</th>

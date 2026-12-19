@@ -3,25 +3,57 @@
 @tailwind utilities;
 
 @layer base {
+  /* Design system — Fernando Oliveira Advocacia. Cores em "R G B" para aceitar opacidade (bg-primary/15). */
+  :root {
+    --page: 243 245 249;        /* #F3F5F9 */
+    --surface: 255 255 255;
+    --raised: 255 255 255;
+    --card: 236 240 246;        /* preenchimento sutil */
+    --line: 225 230 238;
+    --ink: 10 23 44;            /* #0A172C */
+    --ink-muted: 84 99 122;
+    --primary: 138 106 47;      /* dourado escuro, legível sobre branco */
+    --primary-hover: 112 85 36;
+    --primary-soft: 246 238 220;
+    --on-primary: 255 255 255;
+    color-scheme: light;
+  }
+  .dark {
+    --page: 10 23 44;           /* #0A172C */
+    --surface: 14 30 52;
+    --raised: 18 36 62;         /* #12243E */
+    --card: 32 52 81;           /* #203451 */
+    --line: 40 60 90;
+    --ink: 236 240 246;
+    --ink-muted: 160 174 195;
+    --primary: 233 210 161;     /* champagne #E9D2A1 */
+    --primary-hover: 242 226 191;
+    --primary-soft: 44 57 74;
+    --on-primary: 10 23 44;
+    color-scheme: dark;
+  }
   html, body, #root { height: 100%; }
-  body { @apply bg-white text-ink antialiased dark:bg-[#0F1115] dark:text-gray-100; font-family: Inter, system-ui, sans-serif; font-size: 14px; }
-  :focus-visible { @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-white dark:ring-offset-[#0F1115]; }
+  body { @apply bg-page text-ink antialiased dark:text-gray-100; font-family: Inter, system-ui, sans-serif; font-size: 14px; }
+  .dark body { background-image: radial-gradient(1200px 600px at 20% -10%, rgb(32 52 81 / 0.55), transparent 60%); background-attachment: fixed; }
+  :focus-visible { @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-page; }
   input, select, textarea { @apply text-sm; }
 }
 
 @layer components {
-  .card { @apply rounded-xl border border-line bg-card p-4 dark:border-white/10 dark:bg-[#171A21]; }
-  .surface { @apply rounded-xl border border-line bg-white dark:border-white/10 dark:bg-[#12151B]; }
-  .btn { @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-[#171A21] dark:text-gray-100 dark:hover:bg-white/5; }
-  .btn-primary { @apply btn border-primary bg-primary text-white hover:bg-primary-hover dark:border-primary dark:bg-primary dark:hover:bg-primary-hover; }
+  .card { @apply rounded-2xl border border-line bg-surface p-4 shadow-soft dark:border-white/10 dark:bg-raised/80; }
+  .surface { @apply rounded-2xl border border-line bg-surface dark:border-white/10 dark:bg-surface; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:bg-card disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-raised dark:text-gray-100 dark:hover:bg-white/5; }
+  /* Ação principal: champagne com texto azul-marinho nos dois temas. */
+  .btn-primary { @apply btn border-[#D9BC84] bg-gradient-to-b from-[#EEDCB3] to-[#D3B47A] font-semibold text-navy-950 hover:from-[#F3E4C3] hover:to-[#DABD86] dark:border-[#D9BC84] dark:from-[#EEDCB3] dark:to-[#D3B47A] dark:text-navy-950 dark:hover:from-[#F3E4C3] dark:hover:to-[#DABD86]; }
   .btn-ghost { @apply btn border-transparent bg-transparent dark:bg-transparent; }
   .btn-icon { @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted transition hover:bg-gray-100 hover:text-ink dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white; }
-  .input { @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-ink placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-white/10 dark:bg-[#0F1115] dark:text-gray-100; }
-  .label { @apply mb-1 block text-xs font-medium text-ink-muted dark:text-gray-400; }
-  .th { @apply whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-ink-muted dark:text-gray-400; }
+  .input { @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink placeholder:text-ink-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 dark:border-white/10 dark:bg-page/60 dark:text-gray-100; }
+  .label { @apply mb-1 block text-xs font-medium text-ink-muted; }
+  .th { @apply whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-ink-muted; }
   .td { @apply px-3 py-2.5 align-middle; }
-  .muted { @apply text-ink-muted dark:text-gray-400; }
-  .h1 { @apply text-xl font-semibold tracking-tight; }
+  .muted { @apply text-ink-muted; }
+  .h1 { @apply text-2xl font-semibold tracking-tight sm:text-[28px]; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-primary; }
   .h2 { @apply text-base font-semibold; }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
   .link { @apply font-medium text-primary hover:underline; }

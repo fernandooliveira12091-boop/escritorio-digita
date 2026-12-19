@@ -113,7 +113,7 @@ export default function Processos() {
                 <XAxis dataKey="name" tick={{ fill: chart.text, fontSize: 11 }} axisLine={false} tickLine={false} interval={0} />
                 <YAxis allowDecimals={false} tick={{ fill: chart.text, fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip cursor={{ fill: chart.cursor }} contentStyle={chart.tooltip} formatter={(v: number) => [v, "Processos"]} />
-                <Bar dataKey="value" fill="#2F80ED" radius={[6, 6, 0, 0]} maxBarSize={48} />
+                <Bar dataKey="value" fill="#C9A86A" radius={[6, 6, 0, 0]} maxBarSize={48} />
               </BarChart>
             </ResponsiveContainer>
           </div>

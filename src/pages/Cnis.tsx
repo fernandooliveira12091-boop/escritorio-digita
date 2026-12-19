@@ -176,7 +176,7 @@ function Conferencia({ dados, onChange }: { dados: CnisDados; onChange: (d: Cnis
         {dados.recolhimentos.length > 0 && (
           <div className="max-h-64 overflow-auto rounded-lg border border-line dark:border-white/10">
             <table className="w-full text-sm">
-              <thead className="muted sticky top-0 bg-card text-left text-xs dark:bg-[#171A21]"><tr><th className="p-1">Competência</th><th className="p-1">Tipo</th><th className="p-1">Pago em</th><th className="p-1">Indicadores</th><th /></tr></thead>
+              <thead className="muted sticky top-0 bg-card text-left text-xs dark:bg-raised"><tr><th className="p-1">Competência</th><th className="p-1">Tipo</th><th className="p-1">Pago em</th><th className="p-1">Indicadores</th><th /></tr></thead>
               <tbody>
                 {dados.recolhimentos.map((r, i) => (
                   <tr key={`${r.competencia}-${i}`}>

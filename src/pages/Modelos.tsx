@@ -117,7 +117,7 @@ function AgentChat({ agent }: { agent: Agent }) {
         )}
         {msgs.map((m, i) => (
           <div key={i} className={`max-w-[90%] ${m.role === "user" ? "ml-auto" : ""}`}>
-            <div className={`whitespace-pre-wrap rounded-xl px-4 py-3 text-sm leading-relaxed ${m.role === "user" ? "bg-primary text-white" : "bg-card dark:bg-white/5"}`}>{m.text}</div>
+            <div className={`whitespace-pre-wrap rounded-xl px-4 py-3 text-sm leading-relaxed ${m.role === "user" ? "bg-primary text-primary-on" : "bg-card dark:bg-white/5"}`}>{m.text}</div>
             {m.role === "assistant" && !busy && i === msgs.length - 1 && (
               <div className="mt-1 flex flex-wrap gap-1">
                 <button className="btn-ghost px-2 py-1 text-xs" onClick={() => navigator.clipboard?.writeText(m.text).then(() => showToast("Texto copiado"), () => showToast("Selecione o texto para copiar"))}><Copy size={14} /> Copiar</button>

@@ -138,7 +138,7 @@ function FinanceiroConteudo() {
                 <YAxis tick={{ fill: chart.text, fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v: number) => (v >= 1000 ? `${(v / 1000).toLocaleString("pt-BR")} mil` : String(v))} />
                 <Tooltip cursor={{ fill: chart.cursor }} contentStyle={chart.tooltip} formatter={(v: number) => brl(v)} />
                 <Legend wrapperStyle={{ fontSize: 12, color: chart.text }} />
-                <Bar dataKey="Receitas" fill="#2F80ED" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="Receitas" fill="#3FB58A" radius={[4, 4, 0, 0]} maxBarSize={28} />
                 <Bar dataKey="Despesas" fill="#EB5757" radius={[4, 4, 0, 0]} maxBarSize={28} />
               </BarChart>
             </ResponsiveContainer>

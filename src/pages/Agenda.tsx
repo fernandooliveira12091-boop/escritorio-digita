@@ -99,7 +99,7 @@ export default function Agenda() {
                 return (
                   <div key={d.toISOString()} onClick={() => newAt(d)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && newAt(d)} aria-label={`${format(d, "dd/MM/yyyy")}: ${items.length} compromisso(s). Criar tarefa`}
                     className={`min-h-[112px] cursor-pointer space-y-1 border-b border-r border-line p-1.5 hover:bg-card dark:border-white/5 dark:hover:bg-white/5 ${out ? "bg-gray-50/70 dark:bg-black/20" : ""}`}>
-                    <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs tabular-nums ${isSameDay(d, today) ? "bg-primary font-semibold text-white" : out ? "text-gray-400 dark:text-gray-600" : ""}`}>{format(d, "d")}</span>
+                    <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs tabular-nums ${isSameDay(d, today) ? "bg-primary font-semibold text-primary-on" : out ? "text-gray-400 dark:text-gray-600" : ""}`}>{format(d, "d")}</span>
                     {items.slice(0, 3).map((t) => <Pill key={t.id} task={t} field={field} />)}
                     {items.length > 3 && (
                       <button className="link block px-1 text-[11px]" onClick={(e) => { e.stopPropagation(); setCursor(d); setView("dia"); }}>+{items.length - 3} mais</button>
@@ -121,7 +121,7 @@ export default function Agenda() {
                   {days.map((d) => (
                     <div key={d.toISOString()} className="border-b border-l border-line p-2 text-center text-xs dark:border-white/10">
                       <span className="muted block uppercase">{format(d, "EEE", { locale: ptBR })}</span>
-                      <span className={`mx-auto mt-0.5 flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold ${isSameDay(d, today) ? "bg-primary text-white" : ""}`}>{format(d, "d")}</span>
+                      <span className={`mx-auto mt-0.5 flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold ${isSameDay(d, today) ? "bg-primary text-primary-on" : ""}`}>{format(d, "d")}</span>
                     </div>
                   ))}
                   {HOURS.map((h) => (

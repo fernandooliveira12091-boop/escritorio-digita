@@ -5,6 +5,7 @@ import { lazyPage } from "./lib/lazyPage";
 
 // Cada tela é carregada só quando é aberta.
 const Agenda = lazyPage(() => import("./pages/Agenda"));
+const Aplicacoes = lazyPage(() => import("./pages/Aplicacoes"));
 const Atendimento = lazyPage(() => import("./pages/Atendimento"));
 const Atividades = lazyPage(() => import("./pages/Atividades"));
 const Campanhas = lazyPage(() => import("./pages/Campanhas"));
@@ -34,6 +35,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<Navigate to="/home" replace />} />
             <Route path="/home" element={<Home />} />
+            <Route path="/aplicacoes" element={<Aplicacoes />} />
             <Route path="/agenda" element={<Agenda />} />
             <Route path="/atividades" element={<Atividades />} />
             <Route path="/crm" element={<Crm />} />

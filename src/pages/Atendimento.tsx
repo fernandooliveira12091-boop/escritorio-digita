@@ -88,7 +88,7 @@ export default function Atendimento() {
                         {c.status === "humano" && <span className="chip bg-amber-50 text-[10px] text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">Aguardando equipe</span>}
                         {(() => { const a = attendants.find((x) => x.id === c.attendantId); return a ? <span className="chip text-[10px] text-white" style={{ background: a.color }}>{a.benefit.split(" (")[0]}</span> : null; })()}
                         {c.lead && <span className="chip bg-green-50 text-[10px] text-green-700 dark:bg-green-500/15 dark:text-green-300">Lead: {c.lead.area}</span>}
-                        {n > 0 && <span className="chip bg-primary text-[10px] text-white">{n} nova(s)</span>}
+                        {n > 0 && <span className="chip bg-primary text-[10px] text-primary-on">{n} nova(s)</span>}
                       </span>
                     </span>
                   </button>
@@ -152,13 +152,13 @@ export default function Atendimento() {
                 </div>
               )}
 
-              <div className="flex-1 space-y-2 overflow-y-auto bg-[#F5F6F8] p-4 dark:bg-[#0F1115]" aria-live="polite">
+              <div className="flex-1 space-y-2 overflow-y-auto bg-card p-4 dark:bg-page" aria-live="polite">
                 {conv.messages.map((m) =>
                   m.from === "sistema" ? (
                     <p key={m.id} className="muted mx-auto max-w-md text-center text-xs">{m.text} · {relDateTime(m.at)}</p>
                   ) : (
                     <div key={m.id} className={`max-w-[80%] ${m.from === "cliente" ? "" : "ml-auto"}`}>
-                      <div className={`whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${m.from === "cliente" ? "bg-white dark:bg-[#171A21]" : m.from === "ia" ? "bg-green-100 text-green-950 dark:bg-green-900/40 dark:text-green-50" : "bg-primary text-white"}`}>
+                      <div className={`whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${m.from === "cliente" ? "bg-white dark:bg-raised" : m.from === "ia" ? "bg-green-100 text-green-950 dark:bg-green-900/40 dark:text-green-50" : "bg-primary text-primary-on"}`}>
                         {m.text}
                       </div>
                       <p className={`muted mt-0.5 text-[11px] ${m.from === "cliente" ? "" : "text-right"}`}>

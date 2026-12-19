@@ -8,14 +8,14 @@ export function Avatar({ user, size = 28, online }: { user?: Pick<User, "name" |
   return (
     <span className="relative inline-flex shrink-0" title={user.name}>
       <span
-        className="inline-flex items-center justify-center rounded-full font-semibold text-white ring-2 ring-white dark:ring-[#12151B]"
+        className="inline-flex items-center justify-center rounded-full font-semibold text-white ring-2 ring-white dark:ring-surface"
         style={{ width: size, height: size, background: user.color, fontSize: size * 0.38 }}
         aria-hidden="true"
       >
         {initials(user.name)}
       </span>
       {online !== undefined && (
-        <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-[#12151B] ${online ? "bg-green-500" : "bg-gray-300"}`} aria-label={online ? "Online" : "Offline"} />
+        <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-surface ${online ? "bg-green-500" : "bg-gray-300"}`} aria-label={online ? "Online" : "Offline"} />
       )}
     </span>
   );
@@ -51,14 +51,14 @@ export function Tabs<T extends string>({ tabs, value, onChange, className = "" }
 
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: { id: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border border-line bg-white p-0.5 dark:border-white/10 dark:bg-[#0F1115]">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border border-line bg-white p-0.5 dark:border-white/10 dark:bg-page">
       {options.map((o) => (
         <button
           key={o.id}
           role="radio"
           aria-checked={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${value === o.id ? "bg-primary text-white" : "text-ink-muted hover:text-ink dark:text-gray-400"}`}
+          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${value === o.id ? "bg-primary text-primary-on" : "text-ink-muted hover:text-ink dark:text-gray-400"}`}
         >
           {o.label}
         </button>
@@ -138,7 +138,7 @@ export function Dropdown({ trigger, children, align = "right", label }: { trigge
         {trigger(open)}
       </div>
       {open && (
-        <div role="menu" className={`absolute z-40 mt-2 min-w-[200px] rounded-xl border border-line bg-white p-1 shadow-lg dark:border-white/10 dark:bg-[#171A21] ${align === "right" ? "right-0" : "left-0"}`}>
+        <div role="menu" className={`absolute z-40 mt-2 min-w-[200px] rounded-xl border border-line bg-white p-1 shadow-lg dark:border-white/10 dark:bg-raised ${align === "right" ? "right-0" : "left-0"}`}>
           {children(() => setOpen(false))}
         </div>
       )}
@@ -186,7 +186,7 @@ export function Drawer({ title, onClose, children, footer }: { title: string; on
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside role="dialog" aria-modal="true" aria-label={title} className="flex h-full w-full max-w-sm flex-col bg-white shadow-xl dark:bg-[#12151B]">
+      <aside role="dialog" aria-modal="true" aria-label={title} className="flex h-full w-full max-w-sm flex-col bg-white shadow-xl dark:bg-surface">
         <div className="flex items-center justify-between border-b border-line px-5 py-4 dark:border-white/10">
           <h2 className="h2">{title}</h2>
           <button className="btn-icon" onClick={onClose} aria-label="Fechar">
@@ -200,10 +200,11 @@ export function Drawer({ title, onClose, children, footer }: { title: string; on
   );
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
+export function PageHeader({ title, subtitle, actions, eyebrow }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
+        {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
         <h1 className="h1">{title}</h1>
         {subtitle && <p className="muted mt-0.5 text-sm">{subtitle}</p>}
       </div>

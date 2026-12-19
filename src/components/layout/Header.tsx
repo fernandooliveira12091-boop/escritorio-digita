@@ -1,35 +1,29 @@
-import { Bell, Briefcase, CheckSquare, ChevronDown, LogOut, Menu, Moon, Plus, Search, Sun, User as UserIcon, Users, Wallet } from "lucide-react";
+import { Bell, Briefcase, CheckSquare, House, LayoutGrid, LifeBuoy, LogOut, Moon, Plus, Search, Settings, Sun, User as UserIcon, Users, Wallet } from "lucide-react";
 import { usePermissions } from "../../lib/permissions";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { normalize, relDateTime } from "../../lib/format";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { initials, normalize, relDateTime } from "../../lib/format";
 import { useUi } from "../../store/ui";
 import { cloudMode } from "../../lib/supabase";
 import { signOutAndClear, useSyncStatus } from "../../store/sync";
 import { useCurrentUser, useStore } from "../../store/useStore";
-import { Avatar, Dropdown, MenuItem } from "../ui/basics";
+import { Dropdown, MenuItem } from "../ui/basics";
 import { BrandLogo } from "../ui/Brand";
 
-function GlobalSearch() {
+function GlobalSearch({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const { contacts, processes, tasks } = useStore();
   const navigate = useNavigate();
   const openModal = useUi((s) => s.openModal);
 
-  // A tecla "/" foca a busca (fora de campos de texto).
+  useEffect(() => { ref.current?.focus(); }, []);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement).tagName;
-      if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) {
-        e.preventDefault();
-        ref.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
+    const onDoc = (e: MouseEvent) => boxRef.current && !boxRef.current.contains(e.target as Node) && onClose();
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [onClose]);
 
   const results = useMemo(() => {
     const n = normalize(q.trim());
@@ -44,139 +38,165 @@ function GlobalSearch() {
   }, [q, contacts, processes, tasks, navigate, openModal]);
 
   return (
-    <div className="relative w-full max-w-md">
-      <label className="relative block">
-        <span className="sr-only">Pesquisar contatos, processos e tarefas</span>
-        <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-        <input
-          ref={ref}
-          value={q}
-          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 150)}
-          onKeyDown={(e) => e.key === "Escape" && (setQ(""), ref.current?.blur())}
-          placeholder="Digite / para pesquisar"
-          className="input rounded-full bg-card pl-10 dark:bg-[#171A21]"
-          role="combobox"
-          aria-expanded={open && results.length > 0}
-          aria-controls="global-search-results"
-        />
-      </label>
-      {open && q.trim().length >= 2 && (
-        <div id="global-search-results" role="listbox" className="absolute left-0 right-0 z-40 mt-2 max-h-96 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-lg dark:border-white/10 dark:bg-[#171A21]">
-          {results.length === 0 && <p className="muted px-3 py-4 text-sm">Nada encontrado para “{q}”.</p>}
-          {results.map((r) => (
-            <button key={r.id} role="option" aria-selected="false" onMouseDown={(e) => e.preventDefault()} onClick={() => { r.go(); setQ(""); setOpen(false); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-gray-100 dark:hover:bg-white/10">
-              <r.icon size={16} className="shrink-0 text-ink-muted" />
-              <span className="min-w-0">
-                <span className="block truncate text-sm">{r.label}</span>
-                <span className="muted block truncate text-xs">{r.sub}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
+    <div ref={boxRef} className="absolute inset-x-0 top-full border-b border-line bg-surface/95 px-4 py-3 shadow-soft backdrop-blur dark:border-white/10 dark:bg-navy-950/95 sm:px-8">
+      <div className="relative mx-auto w-full max-w-2xl">
+        <label className="relative block">
+          <span className="sr-only">Pesquisar contatos, processos e tarefas</span>
+          <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
+          <input
+            ref={ref}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && onClose()}
+            placeholder="Pesquisar contatos, processos e tarefas"
+            className="input h-11 rounded-xl pl-10"
+            role="combobox"
+            aria-expanded={results.length > 0}
+            aria-controls="global-search-results"
+          />
+        </label>
+        {q.trim().length >= 2 && (
+          <div id="global-search-results" role="listbox" className="absolute left-0 right-0 z-40 mt-2 max-h-96 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-lg dark:border-white/10 dark:bg-raised">
+            {results.length === 0 && <p className="muted px-3 py-4 text-sm">Nada encontrado para “{q}”.</p>}
+            {results.map((r) => (
+              <button key={r.id} role="option" aria-selected="false" onClick={() => { r.go(); onClose(); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-card dark:hover:bg-white/10">
+                <r.icon size={16} className="shrink-0 text-ink-muted" />
+                <span className="min-w-0">
+                  <span className="block truncate text-sm">{r.label}</span>
+                  <span className="muted block truncate text-xs">{r.sub}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-function SyncBadge() {
+export function SyncBadge() {
   const { status, error } = useSyncStatus();
   if (!cloudMode || status === "idle") return null;
   const label = status === "saving" ? "Salvando…" : status === "saved" ? "Salvo" : "Sem conexão: tentando de novo";
   return (
-    <span role="status" title={error} className={`hidden items-center gap-1.5 text-xs md:flex ${status === "error" ? "text-red-600 dark:text-red-400" : "muted"}`}>
+    <span role="status" title={error} className={`flex items-center gap-1.5 text-xs ${status === "error" ? "text-red-600 dark:text-red-400" : "muted"}`}>
       <span className={`h-2 w-2 rounded-full ${status === "saving" ? "animate-pulse bg-amber-400" : status === "saved" ? "bg-green-500" : "bg-red-500"}`} aria-hidden="true" />
       {label}
     </span>
   );
 }
 
+const navPill = ({ isActive }: { isActive: boolean }) =>
+  `flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium transition sm:px-4 ${
+    isActive
+      ? "bg-navy-950 text-champagne shadow-soft dark:border dark:border-champagne/25 dark:bg-raised"
+      : "text-ink-muted hover:text-ink dark:hover:text-white"
+  }`;
+
 export function Header() {
-  const { theme, toggleTheme, openModal, setMobileNav, showToast } = useUi();
+  const { theme, toggleTheme, openModal, showToast } = useUi();
   const user = useCurrentUser();
   const { canFinance } = usePermissions();
   const { notifications, patch } = useStore();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [busca, setBusca] = useState(false);
+  const fecharBusca = useCallback(() => setBusca(false), []);
   const unread = notifications.filter((n) => !n.read).length;
+  // "Aplicações" fica marcado na Central e dentro de qualquer módulo.
+  const emAplicacoes = !["/home", "/perfil", "/configuracoes", "/suporte"].some((r) => pathname.startsWith(r));
+
+  // A tecla "/" abre a pesquisa (fora de campos de texto).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement).tagName;
+      if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) { e.preventDefault(); setBusca(true); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => setBusca(false), [pathname]);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-white/90 px-4 backdrop-blur dark:border-white/10 dark:bg-[#0F1115]/90 sm:gap-3">
-      <button className="btn-icon lg:hidden" onClick={() => setMobileNav(true)} aria-label="Abrir menu"><Menu size={20} /></button>
-      <BrandLogo variant="mono" className="shrink-0 lg:hidden" />
-      <GlobalSearch />
-      <div className="ml-auto flex items-center gap-1 sm:gap-2">
-        <SyncBadge />
-        <button
-          role="switch"
-          aria-checked={theme === "dark"}
-          aria-label="Modo escuro"
-          onClick={toggleTheme}
-          className="relative hidden h-8 w-14 items-center rounded-full bg-card px-1 dark:bg-white/10 sm:inline-flex"
-        >
-          <span className={`flex h-6 w-6 items-center justify-center rounded-full bg-white shadow transition dark:bg-[#0F1115] ${theme === "dark" ? "translate-x-6" : ""}`}>
-            {theme === "dark" ? <Moon size={14} /> : <Sun size={14} className="text-amber-500" />}
-          </span>
-        </button>
-        <button className="btn-icon sm:hidden" onClick={toggleTheme} aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}>
-          {theme === "dark" ? <Moon size={18} /> : <Sun size={18} />}
-        </button>
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur dark:border-white/10 dark:bg-navy-950/90">
+      <div className="mx-auto flex h-[68px] max-w-[1600px] items-center gap-2 px-3 sm:h-[76px] sm:gap-4 sm:px-8">
+        <Link to="/home" className="shrink-0 rounded-lg" aria-label="Escritório Digital: ir para Meu Painel">
+          <BrandLogo variant="full" className="hidden md:inline-flex" imgClass="h-[54px] w-auto lg:h-[60px]" />
+          <BrandLogo variant="mono" className="md:hidden" imgClass="h-9 w-auto" />
+        </Link>
 
-        <Dropdown
-          label="Notificações"
-          trigger={() => (
-            <button className="btn-icon relative" aria-label={`Notificações: ${unread} não lidas`}>
-              <Bell size={18} />
-              {unread > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{unread}</span>}
-            </button>
-          )}
-        >
-          {(close) => (
-            <div className="w-72">
-              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">Notificações</p>
-              {notifications.length === 0 && <p className="muted px-3 py-4 text-sm">Nenhuma notificação.</p>}
-              {[...notifications].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((n) => (
-                <MenuItem key={n.id} onClick={() => { patch("notifications", n.id, { read: true }); close(); n.link && navigate(n.link); }}>
-                  <span className={`mt-1 h-2 w-2 shrink-0 self-start rounded-full ${n.read ? "bg-transparent" : "bg-primary"}`} />
-                  <span>
-                    <span className={`block text-sm ${n.read ? "" : "font-semibold"}`}>{n.title}</span>
-                    <span className="muted text-xs">{relDateTime(n.createdAt)}</span>
-                  </span>
-                </MenuItem>
-              ))}
-            </div>
-          )}
-        </Dropdown>
+        <nav aria-label="Navegação principal" className="mx-auto flex items-center gap-1 rounded-2xl border border-line bg-card/70 p-1 dark:border-white/10 dark:bg-navy-900/60">
+          <NavLink to="/home" className={navPill}><House size={18} aria-hidden /><span className="sr-only min-[420px]:not-sr-only">Meu Painel</span></NavLink>
+          <Link to="/aplicacoes" className={navPill({ isActive: emAplicacoes })} aria-current={emAplicacoes ? "page" : undefined}><LayoutGrid size={18} aria-hidden /><span className="sr-only min-[420px]:not-sr-only">Aplicações</span></Link>
+        </nav>
 
-        <Dropdown label="Adicionar" trigger={() => <button className="btn-primary"><Plus size={16} /><span className="hidden sm:inline">Adicionar</span><ChevronDown size={14} /></button>}>
-          {(close) => (
-            <>
-              <MenuItem onClick={() => { openModal({ kind: "task" }); close(); }}><CheckSquare size={16} /> Nova tarefa</MenuItem>
-              <MenuItem onClick={() => { openModal({ kind: "contact" }); close(); }}><Users size={16} /> Novo contato</MenuItem>
-              <MenuItem onClick={() => { openModal({ kind: "process" }); close(); }}><Briefcase size={16} /> Novo processo</MenuItem>
-              {canFinance && <MenuItem onClick={() => { openModal({ kind: "transaction", txKind: "receita" }); close(); }}><Wallet size={16} /> Nova receita/despesa</MenuItem>}
-            </>
-          )}
-        </Dropdown>
+        <div className="flex items-center gap-0.5 sm:gap-2">
+          <button className="btn-icon hidden h-10 w-10 border border-line bg-card/70 dark:border-white/10 dark:bg-navy-900/60 sm:inline-flex" onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"} title={theme === "dark" ? "Tema claro" : "Tema escuro"}>
+            {theme === "dark" ? <Sun size={18} className="text-champagne" /> : <Moon size={18} className="text-champagne-deep" />}
+          </button>
+          <button className="btn-icon h-10 w-10" onClick={() => setBusca((v) => !v)} aria-expanded={busca} aria-label="Pesquisar (atalho: /)" title="Pesquisar (/)"><Search size={19} /></button>
 
-        <Dropdown
-          label="Menu do usuário"
-          trigger={() => (
-            <button className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-gray-100 dark:hover:bg-white/10">
-              <Avatar user={user} size={30} />
-              <span className="hidden text-sm md:inline">Olá, {user.name.split(" ")[0]}</span>
-              <ChevronDown size={14} className="hidden md:inline" />
-            </button>
-          )}
-        >
-          {(close) => (
-            <>
-              <MenuItem onClick={() => { navigate("/perfil"); close(); }}><UserIcon size={16} /> Meu perfil</MenuItem>
-              <MenuItem danger onClick={() => { close(); if (cloudMode) signOutAndClear(); else showToast("Sessão encerrada (demonstração)"); }}><LogOut size={16} /> Sair</MenuItem>
-            </>
-          )}
-        </Dropdown>
+          <Dropdown
+            label="Notificações"
+            trigger={() => (
+              <button className="btn-icon relative h-10 w-10" aria-label={`Notificações: ${unread} não lidas`}>
+                <Bell size={19} />
+                {unread > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{unread}</span>}
+              </button>
+            )}
+          >
+            {(close) => (
+              <div className="max-h-[70vh] w-[min(18rem,calc(100vw-2rem))] overflow-y-auto">
+                <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">Notificações</p>
+                {notifications.length === 0 && <p className="muted px-3 py-4 text-sm">Nenhuma notificação.</p>}
+                {[...notifications].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((n) => (
+                  <MenuItem key={n.id} onClick={() => { patch("notifications", n.id, { read: true }); close(); n.link && navigate(n.link); }}>
+                    <span className={`mt-1 h-2 w-2 shrink-0 self-start rounded-full ${n.read ? "bg-transparent" : "bg-primary"}`} />
+                    <span>
+                      <span className={`block text-sm ${n.read ? "" : "font-semibold"}`}>{n.title}</span>
+                      <span className="muted text-xs">{relDateTime(n.createdAt)}</span>
+                    </span>
+                  </MenuItem>
+                ))}
+              </div>
+            )}
+          </Dropdown>
+
+          <Dropdown label="Adicionar" trigger={() => <button className="btn-primary h-10 px-2.5 sm:px-4" aria-label="Adicionar"><Plus size={17} /><span className="hidden sm:inline">Adicionar</span></button>}>
+            {(close) => (
+              <>
+                <MenuItem onClick={() => { openModal({ kind: "task" }); close(); }}><CheckSquare size={16} /> Nova tarefa</MenuItem>
+                <MenuItem onClick={() => { openModal({ kind: "contact" }); close(); }}><Users size={16} /> Novo contato</MenuItem>
+                <MenuItem onClick={() => { openModal({ kind: "process" }); close(); }}><Briefcase size={16} /> Novo processo</MenuItem>
+                {canFinance && <MenuItem onClick={() => { openModal({ kind: "transaction", txKind: "receita" }); close(); }}><Wallet size={16} /> Nova receita/despesa</MenuItem>}
+              </>
+            )}
+          </Dropdown>
+
+          <Dropdown
+            label="Menu do usuário"
+            trigger={() => (
+              <button className="ml-0.5 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-b from-[#EEDCB3] to-[#C9A86A] text-sm font-bold text-navy-950 shadow-soft" aria-label={`Menu de ${user.name}`}>
+                {initials(user.name)}
+              </button>
+            )}
+          >
+            {(close) => (
+              <>
+                <p className="px-3 pb-1 pt-2 text-sm font-semibold">{user.name}</p>
+                <p className="muted px-3 pb-2 text-xs">{user.email || user.role}</p>
+                <MenuItem onClick={() => { navigate("/perfil"); close(); }}><UserIcon size={16} /> Meu perfil</MenuItem>
+                <MenuItem onClick={() => { navigate("/configuracoes"); close(); }}><Settings size={16} /> Configurações</MenuItem>
+                <MenuItem onClick={() => { navigate("/suporte"); close(); }}><LifeBuoy size={16} /> Suporte</MenuItem>
+                <MenuItem onClick={() => { toggleTheme(); close(); }}>{theme === "dark" ? <Sun size={16} /> : <Moon size={16} />} {theme === "dark" ? "Tema claro" : "Tema escuro"}</MenuItem>
+                <MenuItem danger onClick={() => { close(); if (cloudMode) signOutAndClear(); else showToast("Sessão encerrada (demonstração)"); }}><LogOut size={16} /> Sair</MenuItem>
+              </>
+            )}
+          </Dropdown>
+        </div>
       </div>
+      {busca && <GlobalSearch onClose={fecharBusca} />}
     </header>
   );
 }

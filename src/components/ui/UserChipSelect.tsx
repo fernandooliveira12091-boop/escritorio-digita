@@ -17,7 +17,7 @@ export function UserChipSelect({ users, value, onChange, label = "Responsáveis"
     <div className="flex flex-wrap items-center gap-1.5" aria-label={label} role="group">
       {chosen.length === 0 && <span className="muted text-sm">{placeholder}</span>}
       {chosen.map((u) => (
-        <span key={u.id} className="chip border border-line bg-white py-0.5 pl-0.5 pr-1 dark:border-white/10 dark:bg-[#0F1115]">
+        <span key={u.id} className="chip border border-line bg-white py-0.5 pl-0.5 pr-1 dark:border-white/10 dark:bg-page">
           <Avatar user={u} size={20} />
           <span className="max-w-[120px] truncate">{u.name.split(" ")[0]}</span>
           <button className="rounded-full p-0.5 hover:bg-gray-200 dark:hover:bg-white/10" onClick={() => onChange(value.filter((id) => id !== u.id))} aria-label={`Remover ${u.name}`}>

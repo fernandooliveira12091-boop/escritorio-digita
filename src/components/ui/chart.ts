@@ -17,4 +17,4 @@ export function useChartTheme() {
   };
 }
 
-export const PALETTE = ["#2F80ED", "#9B51E0", "#27AE60", "#F2994A", "#EB5757", "#56CCF2", "#BB6BD9", "#F2C94C"];
+export const PALETTE = ["#C9A86A", "#9B51E0", "#27AE60", "#F2994A", "#EB5757", "#56CCF2", "#BB6BD9", "#F2C94C"];

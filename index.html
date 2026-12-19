@@ -7,7 +7,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <meta name="theme-color" content="#33346A" />
+    <meta name="theme-color" content="#0A172C" />
+    <script>
+      // Aplica o tema salvo antes de desenhar a página (evita piscar claro→escuro). Padrão: escuro.
+      try { var t = JSON.parse(localStorage.getItem("escritorio-digital-ui") || "{}").state; if (!t || t.theme !== "light") document.documentElement.classList.add("dark"); } catch (e) { document.documentElement.classList.add("dark"); }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   </head>
