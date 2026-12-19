@@ -1,4 +1,4 @@
-import { Bell, Briefcase, CheckSquare, House, LayoutGrid, LifeBuoy, LogOut, Moon, Plus, Search, Settings, Sun, User as UserIcon, Users, Wallet } from "lucide-react";
+import { Bell, Briefcase, Download, CheckSquare, House, LayoutGrid, LifeBuoy, LogOut, Moon, Plus, Search, Settings, Sun, User as UserIcon, Users, Wallet } from "lucide-react";
 import { usePermissions } from "../../lib/permissions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -8,6 +8,7 @@ import { cloudMode } from "../../lib/supabase";
 import { signOutAndClear, useSyncStatus } from "../../store/sync";
 import { useCurrentUser, useStore } from "../../store/useStore";
 import { Dropdown, MenuItem } from "../ui/basics";
+import { usePwa } from "../../lib/pwa";
 import { BrandLogo } from "../ui/Brand";
 
 function GlobalSearch({ onClose }: { onClose: () => void }) {
@@ -87,7 +88,7 @@ export function SyncBadge() {
 }
 
 const navPill = ({ isActive }: { isActive: boolean }) =>
-  `flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition sm:px-4 ${
+  `flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-3 max-[359px]:px-2.5 text-sm font-medium transition sm:px-4 ${
     isActive
       ? "bg-navy-950 text-champagne shadow-soft dark:border dark:border-champagne/25 dark:bg-raised"
       : "text-ink-muted hover:text-ink dark:hover:text-white"
@@ -97,6 +98,7 @@ export function Header() {
   const { theme, toggleTheme, openModal, showToast } = useUi();
   const user = useCurrentUser();
   const { canFinance } = usePermissions();
+  const installed = usePwa((s) => s.installed);
   const { notifications, patch } = useStore();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -118,29 +120,29 @@ export function Header() {
   useEffect(() => setBusca(false), [pathname]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur dark:border-white/10 dark:bg-navy-950/90">
-      <div className="mx-auto flex h-[68px] max-w-[1600px] items-center gap-2 px-3 sm:h-[76px] sm:gap-4 sm:px-8">
-        <Link to="/home" className="shrink-0 rounded-lg" aria-label="Escritório Digital: ir para Meu Painel">
+    <header className="safe-top sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur dark:border-white/10 dark:bg-navy-950/90">
+      <div className="mx-auto flex h-[68px] max-w-[1600px] items-center gap-2 px-3 max-[359px]:gap-1 max-[359px]:px-2 sm:h-[76px] sm:gap-4 sm:px-8">
+        <Link to="/home" className="shrink-0 rounded-lg max-md:flex max-md:min-h-9 max-md:items-center" aria-label="Escritório Digital: ir para Meu Painel">
           <BrandLogo variant="full" className="hidden md:inline-flex" imgClass="h-[54px] w-auto lg:h-[60px]" />
-          <BrandLogo variant="mono" className="md:hidden" imgClass="h-9 w-auto" />
+          <BrandLogo variant="mono" className="md:hidden" imgClass="h-9 w-auto max-[359px]:h-8" />
         </Link>
 
-        <nav aria-label="Navegação principal" className="mx-auto flex items-center gap-1 rounded-2xl border border-line bg-card/70 p-1 dark:border-white/10 dark:bg-navy-900/60">
+        <nav aria-label="Navegação principal" className="mx-auto flex shrink-0 items-center gap-1 rounded-2xl border border-line bg-card/70 p-1 dark:border-white/10 dark:bg-navy-900/60">
           <NavLink to="/home" className={navPill}><House size={18} aria-hidden /><span className="sr-only sm:not-sr-only">Meu Painel</span></NavLink>
           <Link to="/aplicacoes" className={navPill({ isActive: emAplicacoes })} aria-current={emAplicacoes ? "page" : undefined}><LayoutGrid size={18} aria-hidden /><span className="sr-only sm:not-sr-only">Aplicações</span></Link>
         </nav>
 
-        <div className="flex items-center gap-0.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
           <button className="btn-icon hidden h-10 w-10 border border-line bg-card/70 dark:border-white/10 dark:bg-navy-900/60 sm:inline-flex" onClick={toggleTheme}
             aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"} title={theme === "dark" ? "Tema claro" : "Tema escuro"}>
             {theme === "dark" ? <Sun size={18} className="text-champagne" /> : <Moon size={18} className="text-champagne-deep" />}
           </button>
-          <button className="btn-icon h-10 w-10" onClick={() => setBusca((v) => !v)} aria-expanded={busca} aria-label="Pesquisar (atalho: /)" title="Pesquisar (/)"><Search size={19} /></button>
+          <button className="btn-icon h-10 w-10 max-[359px]:h-9 max-[359px]:w-9" onClick={() => setBusca((v) => !v)} aria-expanded={busca} aria-label="Pesquisar (atalho: /)" title="Pesquisar (/)"><Search size={19} /></button>
 
           <Dropdown
             label="Notificações"
             trigger={() => (
-              <button className="btn-icon relative h-10 w-10" aria-label={`Notificações: ${unread} não lidas`}>
+              <button className="btn-icon relative h-10 w-10 max-[359px]:h-9 max-[359px]:w-9" aria-label={`Notificações: ${unread} não lidas`}>
                 <Bell size={19} />
                 {unread > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{unread}</span>}
               </button>
@@ -163,7 +165,7 @@ export function Header() {
             )}
           </Dropdown>
 
-          <Dropdown label="Adicionar" trigger={() => <button className="btn-primary h-10 px-2.5 sm:px-4" aria-label="Adicionar"><Plus size={17} /><span className="hidden sm:inline">Adicionar</span></button>}>
+          <Dropdown label="Adicionar" trigger={() => <button className="btn-primary h-10 px-2.5 max-[359px]:h-9 max-[359px]:w-9 max-[359px]:px-0 sm:px-4" aria-label="Adicionar"><Plus size={17} /><span className="hidden sm:inline">Adicionar</span></button>}>
             {(close) => (
               <>
                 <MenuItem onClick={() => { openModal({ kind: "task" }); close(); }}><CheckSquare size={16} /> Nova tarefa</MenuItem>
@@ -177,7 +179,7 @@ export function Header() {
           <Dropdown
             label="Menu do usuário"
             trigger={() => (
-              <button className="ml-0.5 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-gradient-to-b from-[#EEDCB3] to-[#C9A86A] text-sm font-bold text-navy-950 shadow-soft ring-2 ring-champagne/60" aria-label={`Menu de ${user.name}`}>
+              <button className="ml-0.5 flex h-10 w-10 max-[359px]:h-9 max-[359px]:w-9 items-center justify-center overflow-hidden rounded-full bg-gradient-to-b from-[#EEDCB3] to-[#C9A86A] text-sm font-bold text-navy-950 shadow-soft ring-2 ring-champagne/60" aria-label={`Menu de ${user.name}`}>
                 {user.photo ? <img src={user.photo} alt="" className="h-full w-full object-cover" /> : initials(user.name)}
               </button>
             )}
@@ -189,6 +191,7 @@ export function Header() {
                 <MenuItem onClick={() => { navigate("/perfil"); close(); }}><UserIcon size={16} /> Meu perfil</MenuItem>
                 <MenuItem onClick={() => { navigate("/configuracoes"); close(); }}><Settings size={16} /> Configurações</MenuItem>
                 <MenuItem onClick={() => { navigate("/suporte"); close(); }}><LifeBuoy size={16} /> Suporte</MenuItem>
+                {!installed && <MenuItem onClick={() => { usePwa.setState({ guideOpen: true }); close(); }}><Download size={16} /> Instalar o app</MenuItem>}
                 <MenuItem onClick={() => { toggleTheme(); close(); }}>{theme === "dark" ? <Sun size={16} /> : <Moon size={16} />} {theme === "dark" ? "Tema claro" : "Tema escuro"}</MenuItem>
                 <MenuItem danger onClick={() => { close(); if (cloudMode) signOutAndClear(); else showToast("Sessão encerrada (demonstração)"); }}><LogOut size={16} /> Sair</MenuItem>
               </>

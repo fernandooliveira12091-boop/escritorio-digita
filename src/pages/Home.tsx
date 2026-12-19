@@ -138,7 +138,7 @@ export default function Home() {
   }, {});
 
   const kpis = (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <KpiCard title="Tarefas concluídas" value={doneNow.length} delta={{ ...compare(doneNow.length, donePrev.length), previous: donePrev.length }}
         filter={{ active: kpiFilter === "concluidas", onToggle: () => setKpiFilter(kpiFilter === "concluidas" ? "" : "concluidas") }} />
       <KpiCard title="Pontos acumulados" value={sumPts(doneNow)} delta={{ ...compare(sumPts(doneNow), sumPts(donePrev)), previous: `${sumPts(donePrev)} pts` }} />

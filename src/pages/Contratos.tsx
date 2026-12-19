@@ -112,7 +112,7 @@ export default function Contratos() {
         subtitle="Contratos de honorários da negociação até a assinatura. Arraste os cards entre as etapas."
         actions={<button className="btn-primary" onClick={() => setForm(blank())}><Plus size={16} /> Novo contrato</button>}
       />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard title="Em negociação" value={open.length} subtitle={`${brl(sum(open))} em honorários`} />
         <KpiCard title="Fechados no mês" value={closedMonth.length} tone={closedMonth.length ? "success" : "default"} subtitle={brl(sum(closedMonth))} />
         <KpiCard title="Total fechado" value={contracts.filter((c) => c.stage === "fechado").length} subtitle={brl(sum(contracts.filter((c) => c.stage === "fechado")))} />

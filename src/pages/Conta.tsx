@@ -1,5 +1,6 @@
 import { Camera, Copy, LifeBuoy, Mail, MessageCircle, Trash2 } from "lucide-react";
 import { fotoDePerfil } from "../lib/photo";
+import { AppENotificacoes } from "../components/PwaUi";
 import { DATA_DELETION_URL, PRIVACY_URL } from "../lib/legal";
 import { useRef, useState } from "react";
 import { Avatar, Field, PageHeader } from "../components/ui/basics";
@@ -88,6 +89,7 @@ export function Perfil() {
         {cloudMode && <p className="muted text-xs">O e-mail é o da sua conta de acesso.</p>}
         <button className="btn-primary">Salvar</button>
       </form>
+      <AppENotificacoes />
       <p className="muted flex items-center gap-2 text-sm"><LifeBuoy size={16} /> Para trocar de perfil de acesso, fale com um gestor do escritório.</p>
     </>
   );

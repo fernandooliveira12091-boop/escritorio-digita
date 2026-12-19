@@ -7,6 +7,7 @@
 //   pelo agendamento diário (pg_cron): { action: "cron" } com o cabeçalho x-cron-secret
 import { createClient } from "npm:@supabase/supabase-js@2.117.3";
 import { tarefasDaIntimacao } from "../_shared/prazos.ts";
+import { sendPush } from "../_shared/push.ts";
 import { classifyAction, ensureUnclassified, UNCLASSIFIED_TYPE_ID, type Classification } from "../_shared/actionType.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -265,6 +266,14 @@ async function syncDjen(ws: string, days = 30, full = false) {
       id: `n_djen_${Date.now()}`, title: `${newIntimations.length} nova(s) intimação(ões) no DJEN${newProcesses.length ? `, ${newProcesses.length} processo(s) novo(s) para revisar` : ""}. Prazos: ${prazosSeguros} calculado(s)${newIntimations.length - prazosSeguros ? `, ${newIntimations.length - prazosSeguros} para conferir` : ""} — veja em Atividades`,
       createdAt: nowIso(), read: false, link: "/intimacoes",
     }]);
+    // Aviso no celular de quem ativou (só a contagem: nada de nomes ou números de processo).
+    try {
+      await sendPush(admin, ws, "intimacoes", {
+        title: newIntimations.length === 1 ? "Nova intimação" : `${newIntimations.length} novas intimações`,
+        body: `Publicada(s) no DJEN${prazosSeguros ? `, ${prazosSeguros} prazo(s) já calculado(s)` : ""}. Confira em Intimações.`,
+        url: "#/intimacoes", tag: "djen",
+      });
+    } catch (e) { console.error("push:", (e as Error).message); }
   }
   return { intimacoes: newIntimations.length, processosNovos: newProcesses.length, partesCompletadas: [...touched.keys()].filter((k) => k.startsWith("p:")).length, oabs: summary, processIds: newProcesses.map((p) => p.id) };
 }

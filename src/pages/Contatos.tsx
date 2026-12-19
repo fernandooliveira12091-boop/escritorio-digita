@@ -83,7 +83,7 @@ export default function Contatos() {
   return (
     <>
       <PageHeader title="Contatos" subtitle="Clientes e pessoas relacionadas aos processos." />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <KpiCard title="Contatos cadastrados" value={contacts.length} delta={{ ...compare(newNow, newPrev), previous: `${newPrev} novos` }} subtitle={`${newNow} novos este mês`} />
         <KpiCard title="Com processo ativo" value={contacts.filter((c) => active.has(c.id)).length} filter={{ active: kpi === "com", onToggle: () => setKpi(kpi === "com" ? "" : "com") }} />
         <KpiCard title="Sem processo ativo" value={contacts.filter((c) => !active.has(c.id)).length} filter={{ active: kpi === "sem", onToggle: () => setKpi(kpi === "sem" ? "" : "sem") }} />

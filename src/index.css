@@ -65,3 +65,9 @@
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Áreas seguras (notch, Dynamic Island, barra inicial). Valem 0 no navegador comum: o site não muda.
+   Fora das camadas do Tailwind: só use em elementos sem outro padding no mesmo lado. */
+.safe-top { padding-top: env(safe-area-inset-top, 0px); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.safe-x { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }

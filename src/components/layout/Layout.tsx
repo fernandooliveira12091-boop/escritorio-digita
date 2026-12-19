@@ -5,6 +5,7 @@ import { useUi } from "../../store/ui";
 import { useStore } from "../../store/useStore";
 import { ModalHost } from "../modals/ModalHost";
 import { BackButton, SwipeBack } from "./BackNav";
+import { InstallGuide, UpdateBanner } from "../PwaUi";
 import { Header, SyncBadge } from "./Header";
 import { PageErrorBoundary } from "./PageErrorBoundary";
 
@@ -32,7 +33,7 @@ export function Layout() {
   }, [location.pathname, log]);
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="safe-x flex min-h-full flex-col">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70] focus:rounded focus:bg-surface focus:px-3 focus:py-2">Pular para o conteúdo</a>
       <Header />
       <div className="flex min-w-0 flex-1 flex-col">
@@ -45,7 +46,7 @@ export function Layout() {
             </Suspense>
           </PageErrorBoundary>
         </main>
-        <footer className="border-t border-line dark:border-white/10">
+        <footer className="safe-bottom border-t border-line dark:border-white/10">
           <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:px-8">
             <span className="muted flex items-center gap-3"><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald" aria-hidden /> Escritório Digital</span><SyncBadge /></span>
             <span className="muted">Fernando Oliveira · Advocacia</span>
@@ -53,6 +54,8 @@ export function Layout() {
         </footer>
       </div>
       <SwipeBack />
+      <UpdateBanner />
+      <InstallGuide />
       <ModalHost />
       <Toast />
     </div>

@@ -64,6 +64,7 @@ jobs:
           }
           run_sql supabase/schema.sql
           run_sql supabase/agenda.sql
+          run_sql supabase/push.sql
 
       - name: Endereços do login (Site URL e Redirect URLs)
         run: |
@@ -75,12 +76,13 @@ jobs:
           if [ "$status" -ge 300 ]; then echo "::error::Configuração do login falhou ($status)"; cat /tmp/resp.json; exit 1; fi
           echo "Site URL: $SITE_URL"
 
-      - name: Funções (tribunais, agenda e whatsapp)
+      - name: Funções (tribunais, agenda, whatsapp, cnis e push)
         run: |
           supabase functions deploy tribunais --project-ref "$PROJECT_REF" --no-verify-jwt --yes
           supabase functions deploy agenda --project-ref "$PROJECT_REF" --no-verify-jwt --yes
           supabase functions deploy whatsapp --project-ref "$PROJECT_REF" --no-verify-jwt --yes
           supabase functions deploy cnis --project-ref "$PROJECT_REF" --no-verify-jwt --yes
+          supabase functions deploy push --project-ref "$PROJECT_REF" --no-verify-jwt --yes
 
       - name: Chaves do agente de IA no WhatsApp
         env:

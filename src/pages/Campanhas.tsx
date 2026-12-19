@@ -75,7 +75,7 @@ export default function Campanhas() {
           </>
         }
       />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard title="Verba das campanhas" value={brl(totals.budget)} subtitle={`${campaigns.filter((c) => c.status === "ativa").length} campanha(s) ativa(s)`} />
         <KpiCard title="Conversas no WhatsApp" value={totals.convs} subtitle="vindas de campanhas" />
         <KpiCard title="Leads" value={totals.leads} subtitle={totals.leads ? `custo médio ${brl(totals.budget / totals.leads)}` : "triagem completa pela IA"} />

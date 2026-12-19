@@ -165,7 +165,7 @@ export function Modal({ title, onClose, children, footer, wide }: { title: React
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} role="dialog" aria-modal="true" className={`surface my-8 w-full ${wide ? "max-w-3xl" : "max-w-xl"} shadow-xl`}>
         <div className="flex items-center justify-between border-b border-line px-5 py-4 dark:border-white/10">
           <h2 className="h2">{title}</h2>
@@ -188,7 +188,7 @@ export function Drawer({ title, onClose, children, footer }: { title: string; on
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside role="dialog" aria-modal="true" aria-label={title} className="flex h-full w-full max-w-sm flex-col bg-white shadow-xl dark:bg-surface">
+      <aside role="dialog" aria-modal="true" aria-label={title} className="safe-top safe-bottom flex h-full w-full max-w-sm flex-col bg-white shadow-xl dark:bg-surface">
         <div className="flex items-center justify-between border-b border-line px-5 py-4 dark:border-white/10">
           <h2 className="h2">{title}</h2>
           <button className="btn-icon" onClick={onClose} aria-label="Fechar">

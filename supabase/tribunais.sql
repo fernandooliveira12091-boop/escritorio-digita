@@ -30,3 +30,19 @@ select cron.schedule(
   );
   $$
 );
+
+-- 3. Lembretes por notificação push (prazos fatais do dia e compromissos com lembrete): a cada 10 minutos.
+select cron.unschedule('push-lembretes') where exists (select 1 from cron.job where jobname = 'push-lembretes');
+
+select cron.schedule(
+  'push-lembretes',
+  '*/10 * * * *',
+  $$
+  select net.http_post(
+    url := 'https://lihwcjlstpgdqyvdkmjd.supabase.co/functions/v1/push',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', 'COLE_AQUI_O_SEGREDO'),
+    body := '{"action":"cron"}'::jsonb,
+    timeout_milliseconds := 60000
+  );
+  $$
+);

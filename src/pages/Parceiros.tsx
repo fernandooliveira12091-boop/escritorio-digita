@@ -52,7 +52,7 @@ export default function Parceiros() {
           </select>
         </label>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <KpiCard title="Processos compartilhados (ativos)" value={activeShared.length} />
         <KpiCard title="Demanda pendente pelo escritório" value={pendingOffice.length} subtitle="tarefas abertas da sua equipe" />
         <KpiCard title="Demanda pendente pelo parceiro" value={pendingPartner.length} tone={pendingPartner.length ? "danger" : "default"} subtitle="tarefas atrasadas aguardando retorno" />

@@ -98,7 +98,7 @@ export default function Processos() {
   return (
     <>
       <PageHeader title="Processos" subtitle="Todos os processos e casos do escritório." />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <KpiCard title="Processos ativos" value={active} delta={{ ...compare(active, activePrev), previous: activePrev }} filter={{ active: kpi === "ativos", onToggle: () => setKpi(kpi === "ativos" ? "" : "ativos") }} />
         <KpiCard title="Fechamentos" value={closings} delta={{ ...compare(closings, closingsPrev), previous: closingsPrev }} filter={{ active: kpi === "fech", onToggle: () => setKpi(kpi === "fech" ? "" : "fech") }} />
         <KpiCard title="Arquivados este mês" value={archived} upIsBad delta={{ ...compare(archived, archivedPrev), previous: archivedPrev }} filter={{ active: kpi === "arq", onToggle: () => setKpi(kpi === "arq" ? "" : "arq") }} />

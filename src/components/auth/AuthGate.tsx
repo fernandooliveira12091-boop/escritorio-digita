@@ -28,7 +28,7 @@ function Shell({ children }: { children: ReactNode }) {
   const theme = useUi((s) => s.theme);
   useEffect(() => { document.documentElement.classList.toggle("dark", theme === "dark"); }, [theme]);
   return (
-    <main className="flex min-h-full items-center justify-center bg-card px-4 py-10 dark:bg-page">
+    <main className="flex min-h-full items-center justify-center bg-card px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-[calc(2.5rem+env(safe-area-inset-top))] dark:bg-page">
       <div className="w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center gap-4">
           <BrandLogo className="w-full max-w-[240px]" />
@@ -164,8 +164,8 @@ function AppSkeleton() {
   useEffect(() => { document.documentElement.classList.toggle("dark", theme === "dark"); }, [theme]);
   const b = "animate-pulse rounded-xl bg-line/70 dark:bg-white/[0.06]";
   return (
-    <div className="flex min-h-full flex-col" role="status" aria-label="Carregando o sistema">
-      <header className="border-b border-line bg-surface/90 dark:border-white/10 dark:bg-navy-950/90">
+    <div className="safe-x flex min-h-full flex-col" role="status" aria-label="Carregando o sistema">
+      <header className="safe-top border-b border-line bg-surface/90 dark:border-white/10 dark:bg-navy-950/90">
         <div className="mx-auto flex h-[68px] max-w-[1600px] items-center gap-2 px-3 sm:h-[76px] sm:gap-4 sm:px-8">
           <BrandLogo variant="full" className="hidden md:inline-flex" imgClass="h-[54px] w-auto lg:h-[60px]" />
           <BrandLogo variant="mono" className="md:hidden" imgClass="h-9 w-auto" />
