@@ -10,6 +10,8 @@ export interface User {
   active: boolean;
   online: boolean;
   color: string;
+  /** Foto de perfil já reduzida (JPEG 256×256, data URL). */
+  photo?: string;
   teamId?: string;
   /** Conta de login (Supabase) ligada a este usuário. */
   authId?: string;

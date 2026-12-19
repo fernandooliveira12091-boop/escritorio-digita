@@ -177,8 +177,8 @@ export function Header() {
           <Dropdown
             label="Menu do usuário"
             trigger={() => (
-              <button className="ml-0.5 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-b from-[#EEDCB3] to-[#C9A86A] text-sm font-bold text-navy-950 shadow-soft" aria-label={`Menu de ${user.name}`}>
-                {initials(user.name)}
+              <button className="ml-0.5 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-gradient-to-b from-[#EEDCB3] to-[#C9A86A] text-sm font-bold text-navy-950 shadow-soft ring-2 ring-champagne/60" aria-label={`Menu de ${user.name}`}>
+                {user.photo ? <img src={user.photo} alt="" className="h-full w-full object-cover" /> : initials(user.name)}
               </button>
             )}
           >

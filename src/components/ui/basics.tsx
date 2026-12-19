@@ -3,17 +3,19 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { initials } from "../../lib/format";
 import type { User } from "../../types";
 
-export function Avatar({ user, size = 28, online }: { user?: Pick<User, "name" | "color">; size?: number; online?: boolean }) {
+export function Avatar({ user, size = 28, online }: { user?: Pick<User, "name" | "color" | "photo">; size?: number; online?: boolean }) {
   if (!user) return null;
   return (
     <span className="relative inline-flex shrink-0" title={user.name}>
-      <span
+      {user.photo ? (
+        <img src={user.photo} alt="" aria-hidden="true" className="rounded-full object-cover ring-2 ring-white dark:ring-surface" style={{ width: size, height: size }} />
+      ) : <span
         className="inline-flex items-center justify-center rounded-full font-semibold text-white ring-2 ring-white dark:ring-surface"
         style={{ width: size, height: size, background: user.color, fontSize: size * 0.38 }}
         aria-hidden="true"
       >
         {initials(user.name)}
-      </span>
+      </span>}
       {online !== undefined && (
         <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-surface ${online ? "bg-green-500" : "bg-gray-300"}`} aria-label={online ? "Online" : "Offline"} />
       )}
